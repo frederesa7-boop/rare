@@ -29,6 +29,7 @@ def test_repository_verifier_proves_all_release_gates() -> None:
     assert completed.returncode == 0, completed.stderr
     payload = json.loads(completed.stdout)
     assert payload["status"] == "pass"
+    assert payload["checks"]["paper_dependency_closure"]["included"] is False
     assert payload["checks"]["paper_dependency_closure"]["missing"] == []
     assert payload["checks"]["claim_coverage"]["missing"] == []
     assert payload["checks"]["manifest_path_closure"]["missing"] == []

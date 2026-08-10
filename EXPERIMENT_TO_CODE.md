@@ -1,6 +1,6 @@
 # Paper experiment to code map
 
-The latest paper ZIP is the claim authority. `configs/experiments.json` is the machine-readable version of this table.
+The current manuscript is the claim authority; its source files are not distributed in this code repository. `configs/experiments.json` is the machine-readable version of this table.
 
 | Claim | Paper evidence | Runner node(s) | Real producer -> evaluator | Evidence level |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ The latest paper ZIP is the claim authority. `configs/experiments.json` is the m
 | C09 | Main and supplement subtractive ablations | `subtractive_ablation`, `supp_ablation_tables` | `r70_subtractive_core.py` + `r71_train_subtractive.py` -> `r72_subtractive_decision.py` using unchanged r60 evaluator | full external / verify |
 | C10 | CPU parameters/latency | `cpu_efficiency`, `supp_efficiency_table` | `r75_efficiency_scalability.py` | verify only; thread gap |
 | C11 | Invalid-score and independent replay audits | `supp_protocol_audit`, `supp_horizon_tables`, `supp_availability_audit` | r79/r80 RUN records and r81 audit | verify |
-| C12 | GAIA/MSDS alignment corrections | `supp_alignment_audit` | producer/raw audit not bundled; supplement text only | provenance-only known gap |
+| C12 | GAIA/MSDS alignment corrections | `supp_alignment_audit` | producer/raw audit not bundled; documented in `docs/KNOWN_LIMITATIONS.md` | provenance-only known gap |
 
 ## Method modules
 

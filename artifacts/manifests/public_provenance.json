@@ -4,12 +4,18 @@
   "repository_state": {
     "git_repository_at_pack_time": false,
     "commit": null,
-    "note": "The source workspace was not a Git repository; no commit is claimed."
+    "note": "The initial assembly workspace was not a Git repository. This public repository maintains subsequent version history."
+  },
+  "current_manuscript": {
+    "title": "PACE: Past-Aware Calibrated Exposure for Online Root-Cause Analysis",
+    "authors": ["Mingyu Yuan", "Ji Li", "Chuanwen Li"],
+    "corresponding_author": "Chuanwen Li",
+    "source_distribution": "not bundled"
   },
   "authoritative_paper": {
     "archive_name": "PACE_TNSM_final_with_3seed_project.zip",
     "archive_sha256": "95376aab43e21ddf8c82a27679d17658d401a1fac4d2ad36b5f5edccc8bfa20d",
-    "copy_policy": "Only the LaTeX dependency closure and compact evidence were copied.",
+    "copy_policy": "The archive is recorded as experiment-claim provenance at package assembly; manuscript source files are not distributed in this code repository.",
     "private_result_manifest_sha256": "535f3bc2717ac596748b37d86417245307be43580ff47e3873c98e1ba7c115ac",
     "private_same_evidence_manifest_sha256": "471f189f548117691964e58052239c433dd38228ef080d7355af1fa732528ac0",
     "manifest_sanitization": "Machine paths, interpreter paths, and Git state were removed from public metadata."

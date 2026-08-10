@@ -35,6 +35,7 @@ def test_inventory_and_checksum_generation_is_closed_and_verifiable(tmp_path) ->
         rows = list(csv.DictReader(handle))
     paths = [row["path"] for row in rows]
     assert paths == sorted(paths)
+    assert not any(path == ".git" or path.startswith(".git/") for path in paths)
     assert inventory.relative_to(ROOT).as_posix() not in paths
     assert checksums.relative_to(ROOT).as_posix() not in paths
     for row in rows:

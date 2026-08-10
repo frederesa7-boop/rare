@@ -68,10 +68,6 @@ def primary_values() -> dict:
         raise ValueError(f"primary lambda=0.5 mismatch: {at_half}")
     if not math.isclose(at_one, 0.062725319, abs_tol=5e-10):
         raise ValueError(f"primary lambda=1.0 mismatch: {at_one}")
-    manuscript = (ROOT / "paper/pace_sections/06_results.tex").read_text(encoding="utf-8")
-    for token in ("0.1098", "0.0627"):
-        if token not in manuscript:
-            raise ValueError(f"latest manuscript does not contain primary token {token}")
     return {"lambda_0_5": at_half, "lambda_1_0": at_one}
 
 
@@ -168,11 +164,14 @@ def efficiency_gap() -> dict:
 
 
 def alignment_gap() -> dict:
-    source = (ROOT / "paper/pace_sections/09_appendix_limitations.tex").read_text(encoding="utf-8")
-    normalized = source.replace("{,}", ",")
-    if "-8" not in normalized or "1,682" not in normalized:
-        raise ValueError("alignment claims not found in authoritative supplement")
-    return {"status": "provenance-only-known-gap", "raw_audit_bundled": False}
+    source = (ROOT / "docs/KNOWN_LIMITATIONS.md").read_text(encoding="utf-8")
+    if "-8" not in source or "+55" not in source:
+        raise ValueError("documented alignment offsets are missing")
+    return {
+        "status": "provenance-only-known-gap",
+        "raw_audit_bundled": False,
+        "manuscript_source_bundled": False,
+    }
 
 
 CHECKS = {

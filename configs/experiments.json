@@ -274,11 +274,11 @@
       "title": "GAIA and MSDS alignment claims",
       "classification": "published-result-verification",
       "producer": "not bundled: raw alignment audit artifact was not located in the paper ZIP",
-      "evaluator": "paper/pace_sections/09_appendix_limitations.tex",
+      "evaluator": "docs/KNOWN_LIMITATIONS.md",
       "config": "none",
       "depends_on": [],
-      "verification": {"status": "provenance-only-known-gap", "checks": ["alignment_gap"], "files": [{"path": "paper/pace_sections/09_appendix_limitations.tex"}]},
-      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["paper/pace_sections/09_appendix_limitations.tex"], "outputs": []}},
+      "verification": {"status": "provenance-only-known-gap", "checks": ["alignment_gap"], "files": [{"path": "docs/KNOWN_LIMITATIONS.md"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["docs/KNOWN_LIMITATIONS.md"], "outputs": []}},
       "unavailable_modes": {"replay": "Raw alignment audit inputs/outputs are not bundled.", "full": "Raw alignment producer and artifacts are not provenance-closed."}
     }
   ]

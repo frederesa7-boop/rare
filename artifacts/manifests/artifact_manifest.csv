@@ -13,4 +13,4 @@ ablation_pooled_history,artifacts/published/ablations/pooled_history/SUBTRACTIVE
 efficiency,artifacts/published/efficiency/scalability.csv,results/r75_efficiency_scalability.csv,r75_efficiency_scalability.py,C10,copy-compact-result,82af565663941a4332f93017325d778a3bc1c589a2eb3833ca00d3235008991a,"Producer 1-thread versus published 2-thread gap"
 raw_contexts,,external context store,r52_gru_quantile.py/r66_train_2branch.py,C07/C09,reference-only,,"229028513 admitted bytes; never copied"
 frozen_replay_payload,,external replay stores,r60/r78/r79/r80,C01-C11,reference-only,,"Approximately 240 MB; restricted assets require rights review"
-alignment_raw_audit,,not located,not provenance-closed,C12,not-copied,,"Supplement text is authoritative; raw audit absent"
+alignment_raw_audit,,not located,not provenance-closed,C12,not-copied,,"Manuscript claim is authoritative; raw audit and manuscript source are not bundled"

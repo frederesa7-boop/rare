@@ -1,15 +1,25 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying anonymous review manuscript and this software release."
+message: "If you use this software, please cite the accompanying manuscript."
 title: "PACE three-seed reproducibility package"
 type: software
 version: 1.1.0
-date-released: 2026-08-10
+date-released: 2026-08-11
 license: Apache-2.0
 authors:
-  - name: "Anonymous review manuscript authors"
+  - family-names: "Yuan"
+    given-names: "Mingyu"
+  - family-names: "Li"
+    given-names: "Ji"
+  - family-names: "Li"
+    given-names: "Chuanwen"
 preferred-citation:
   type: article
-  title: "When to Ask Why: Alarm-Price-Aware Normal-Reference Gating for Online Root-Cause Analysis"
+  title: "PACE: Past-Aware Calibrated Exposure for Online Root-Cause Analysis"
   authors:
-    - name: "Anonymous review manuscript authors"
+    - family-names: "Yuan"
+      given-names: "Mingyu"
+    - family-names: "Li"
+      given-names: "Ji"
+    - family-names: "Li"
+      given-names: "Chuanwen"
   journal: "IEEE Transactions on Network and Service Management"

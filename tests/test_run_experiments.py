@@ -74,7 +74,7 @@ def test_help_documents_default_and_safety_modes(run_cli_process) -> None:
     assert "--mode" in completed.stdout
 
 
-def test_alignment_verifier_accepts_latex_grouped_thousands(run_cli_process) -> None:
+def test_alignment_verifier_reports_unbundled_provenance_gap(run_cli_process) -> None:
     completed = run_cli_process(
         "--suite",
         "supplement",
@@ -85,6 +85,27 @@ def test_alignment_verifier_accepts_latex_grouped_thousands(run_cli_process) -> 
 
     assert completed.returncode == 0, completed.stderr
     assert "provenance-only-known-gap" in completed.stdout
+
+
+def test_code_only_release_has_no_manuscript_runtime_dependency(
+    run_cli_process,
+) -> None:
+    paper = ROOT / "paper"
+    assert not paper.exists() or not any(path.is_file() for path in paper.rglob("*"))
+    assert not (ROOT / "artifacts" / "manifests" / "paper_source_manifest.csv").exists()
+
+    manifest = json.loads((ROOT / "configs" / "experiments.json").read_text("utf-8"))
+    assert "paper/" not in json.dumps(manifest)
+
+    for experiment_id in ("primary_ndu", "supp_alignment_audit"):
+        completed = run_cli_process(
+            "--suite",
+            "all",
+            "--only",
+            experiment_id,
+            "--json",
+        )
+        assert completed.returncode == 0, completed.stderr
 
 
 def test_same_evidence_full_dry_run_expands_the_real_ten_step_chain() -> None:

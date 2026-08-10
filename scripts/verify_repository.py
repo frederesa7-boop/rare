@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,14 @@ FORBIDDEN_SUFFIXES = {
     ".ckpt", ".npy", ".npz", ".onnx", ".pt", ".pth", ".safetensors", ".tar", ".zst", ".zip"
 }
 FORBIDDEN_DIRS = {".git", ".pytest_cache", "__pycache__", "vendor"}
+RUNTIME_EXCLUDED_DIRS = {
+    ".git",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".test-work",
+    "__pycache__",
+}
 MAX_GITHUB_BYTES = 100 * 1024 * 1024
 WINDOWS_ABSOLUTE = re.compile(r"(?:^|[\s'\"(])[A-Za-z]:[\\/](?![\\/])")
 PRIVATE_UNIX = re.compile(r"/(?:Users|home|root)/[A-Za-z0-9_.-]+/")
@@ -37,7 +46,24 @@ def relative(path: Path) -> str:
 
 
 def all_files() -> list[Path]:
-    return sorted(path for path in ROOT.rglob("*") if path.is_file())
+    if (ROOT / ".git").is_dir():
+        completed = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+        )
+        return sorted(
+            ROOT / raw.decode("utf-8")
+            for raw in completed.stdout.split(b"\0")
+            if raw and (ROOT / raw.decode("utf-8")).is_file()
+        )
+    return sorted(
+        path
+        for path in ROOT.rglob("*")
+        if path.is_file()
+        and not (set(path.relative_to(ROOT).parts) & RUNTIME_EXCLUDED_DIRS)
+    )
 
 
 def resolve_latex_input(raw: str) -> Path | None:
@@ -50,9 +76,12 @@ def resolve_latex_input(raw: str) -> Path | None:
 
 def paper_dependency_closure() -> dict[str, Any]:
     paper = ROOT / "paper"
+    documents = sorted(paper.rglob("*.tex")) if paper.is_dir() else []
+    if not documents:
+        return {"included": False, "missing": [], "resolved_dependencies": []}
     missing: list[str] = []
     resolved: set[str] = set()
-    for document in sorted(paper.rglob("*.tex")):
+    for document in documents:
         source = document.read_text(encoding="utf-8")
         for raw in re.findall(r"\\input\{([^}]+)\}", source):
             path = resolve_latex_input(raw)
@@ -79,7 +108,11 @@ def paper_dependency_closure() -> dict[str, Any]:
                 missing.append(f"{relative(document)} -> externaldocument:{raw}")
             else:
                 resolved.add(relative(path))
-    return {"missing": sorted(set(missing)), "resolved_dependencies": sorted(resolved)}
+    return {
+        "included": True,
+        "missing": sorted(set(missing)),
+        "resolved_dependencies": sorted(resolved),
+    }
 
 
 def claim_coverage() -> dict[str, Any]:
