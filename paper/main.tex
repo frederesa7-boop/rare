@@ -1,0 +1,69 @@
+% ============================================================
+% PACE manuscript v2 (9 audited families and 4 audited gate comparators).
+% Frozen experiment artifacts for the reported analyses remain under
+% docs/nra_net_dynamic_gate_2026-07-08/claude_round26_dual_envelope.
+% ============================================================
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\renewcommand{\UrlFont}{\ttfamily\small}
+\algrenewcommand\algorithmiccomment[1]{\hfill\textit{#1}}
+
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\fprn}{\mathrm{FPR}_{\N}}
+\newcommand{\jdr}{\mathrm{JDR}}
+\newcommand{\ndu}{\mathrm{NDU}}
+\newcommand{\PACE}{\textsc{Pace}}
+
+\begin{document}
+
+\title{When to Ask Why: Alarm-Price-Aware Normal-Reference Gating for\\
+Online Root-Cause Analysis}
+
+\author{Anonymous%
+\thanks{Manuscript submitted to IEEE Transactions on Network and Service Management.}%
+\thanks{Author details omitted in this review copy.}}
+
+\markboth{IEEE Transactions on Network and Service Management}%
+{Alarm-Price-Aware Normal-Reference Gating for Root-Cause Analysis}
+
+\maketitle
+
+\begin{abstract}
+\input{pace_sections/00_abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+Root-cause analysis, online monitoring, alarm triggering, empirical
+order-statistic calibration, AIOps, microservices.
+\end{IEEEkeywords}
+
+\input{pace_sections/01_introduction}
+\input{pace_sections/02_related_work}
+\input{pace_sections/03_problem_metric}
+\input{pace_sections/04_method}
+\input{pace_sections/05_experimental_methodology}
+\input{pace_sections/06_results}
+\input{pace_sections/07_discussion}
+\input{pace_sections/08_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references,pace_newrefs}
+
+\end{document}

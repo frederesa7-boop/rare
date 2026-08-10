@@ -1,0 +1,12 @@
+{
+  "baseline_present": 2012,
+  "expected_families": [
+    "SWaT", "Eadro", "GAIA", "RCAEval", "DejaVu",
+    "PetShop", "Nezha", "WADI", "LEMMA"
+  ],
+  "expected_streams": 2012,
+  "missing_baseline": [],
+  "missing_pace": [],
+  "pace_present": 2012,
+  "sanitization": "Absolute baseline source directories removed; original SHA-256 is recorded in public_provenance.json."
+}

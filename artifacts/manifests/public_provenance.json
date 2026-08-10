@@ -1,0 +1,95 @@
+{
+  "schema_version": "pace-public-provenance-v1",
+  "assembled_on": "2026-08-10",
+  "repository_state": {
+    "git_repository_at_pack_time": false,
+    "commit": null,
+    "note": "The source workspace was not a Git repository; no commit is claimed."
+  },
+  "authoritative_paper": {
+    "archive_name": "PACE_TNSM_final_with_3seed_project.zip",
+    "archive_sha256": "95376aab43e21ddf8c82a27679d17658d401a1fac4d2ad36b5f5edccc8bfa20d",
+    "copy_policy": "Only the LaTeX dependency closure and compact evidence were copied.",
+    "private_result_manifest_sha256": "535f3bc2717ac596748b37d86417245307be43580ff47e3873c98e1ba7c115ac",
+    "private_same_evidence_manifest_sha256": "471f189f548117691964e58052239c433dd38228ef080d7355af1fa732528ac0",
+    "manifest_sanitization": "Machine paths, interpreter paths, and Git state were removed from public metadata."
+  },
+  "locked_scope": {
+    "families": ["SWaT", "Eadro", "GAIA", "RCAEval", "DejaVu", "PetShop", "Nezha", "WADI", "LEMMA"],
+    "replay_units": 2012,
+    "pace_and_control_seeds": [42, 43, 44],
+    "alpha_count": 24,
+    "lambda_count": 41,
+    "msds_in_primary_panel": false
+  },
+  "context_manifest": {
+    "repository_path": "artifacts/manifests/context_manifest.json",
+    "file_sha256": "21901e54bcdb6ab2ad3c50a4b3b62df91591cf5a7246c625176994b8d39a2b66",
+    "aggregate_sha256": "f065ba0c325dbcb184d371c9976699c775bf0bcdaab99330790d2be29f40fda0",
+    "total_rows": 2030,
+    "admitted_rows": 2012
+  },
+  "producer_sources": {
+    "r26_eval.py": {
+      "upstream_sha256": "84bec8f20ec438aa0c75f9531ba5de61e5abdfcb5dc21fb6d7731dda87bcf7d9",
+      "packaged_sha256": "8b9bb2f56b177eac717be51b82ee79f72ee69e53075cdee268147fb186ae6d34",
+      "portable_change": "Replaced one workstation root with PACE_REPO_ROOT/PACE_LABEL_FIX_ROOT resolution; metric logic is unchanged."
+    },
+    "r52_gru_quantile.py": {
+      "upstream_sha256": "a09364cbd00179fa24c0be3a735afddeb6bf229aa968a7a93af9e88a95925ac8",
+      "byte_identical": true
+    },
+    "r60_deterministic_benchmark.py": {
+      "upstream_sha256": "d0e45cd48ee6dea3882fc4c1ff2297a0d9ed456ff18a01b4a04d871b8bd02224",
+      "packaged_sha256": "8d8e63bb55f8229b8c9f66a2e0220f08afa1acea7916216d089a823cc7b5ca01",
+      "portable_change": "Added PACE_TIMELINE_ROOT and PACE_CONTEXT_MANIFEST resolution; evaluation logic is unchanged."
+    },
+    "r66_train_2branch.py": {
+      "upstream_sha256": "5756bdac80aea333b0cddeb82ba49b9e87c70ad8ec9f0584dc866e28a71e4798",
+      "byte_identical": true,
+      "published_command": "python r66_train_2branch.py --seed SEED --mode dual2 --drop local",
+      "method_note": "This memory-expert variant is labelled PACE in the paper's same-evidence comparison."
+    },
+    "r80_same_input_fullpanel.py": {
+      "upstream_sha256": "f760a02497e0f8d6ca163be6c4ea30ca4488a5369463a28e67b5df91ba8bbe3d",
+      "byte_identical": true
+    },
+    "r81_same_evidence_three_seed.py": {
+      "upstream_sha256": "c9996c1803bb704d6af321f0272a22702d444762910993d41ab59599d003d5b4",
+      "byte_identical": true
+    }
+  },
+  "same_evidence_outputs": {
+    "macro_summary.csv": "4c7618a8398290be3af16b80b89fb7ca54f09f406a2ad2e5949de93fad1f236c",
+    "family_values.csv": "484c249fc25648b424c535d769d2a19b5d0b79fff7348b1ceb56d93fa26ecd2b",
+    "three_seed_summary.csv": "6dd603ed1c11fbe98f6884028feb91213f20177159e5144a6ed07a00a57e3829",
+    "seed_42_reference": {
+      "by_family.csv": "71c6f9d74a7dcf4b46a2d3683d466aacbf64003040d2a28b835cb80dfc93c784",
+      "macro_summary.csv": "343e6e38908777df9e30b76f4390d93c93b85ebe333fa6ece3102c8d06b48c10",
+      "family_curves.csv": "caa9ffab37e2d64b91411b815ded0c58e04028cc7c2cfd095c0db63707307a73",
+      "exact_frozen_reference_match": true,
+      "max_macro_abs_error": 0.0
+    },
+    "coverage_sanitization": {
+      "seed_42_original_sha256": "48909067c96963d272bfc090454d1904d7d02ed034392d98f9a898d1503d35bc",
+      "seed_43_original_sha256": "f3ae946d9f15b5cfe95f16d3f69083b8431cfea6a755b8c98aaba9ce98086c15",
+      "seed_44_original_sha256": "657f7a96417387d2c5ae4b68d9a7eafed1899a7dcc0d9e8deb08e21a55e99ce8",
+      "removed_fields": ["baseline_source_counts absolute directory keys"]
+    }
+  },
+  "other_outputs": {
+    "primary_seed_summary_sha256": "56ae40aa6d35d4734c4fa53bb9aca1522a3d2e0cdb7317288b7668fea1617908",
+    "top1_macro_sha256": "f60eb62b300a48aea88ffc04840d88f47194f0bd87962ee21b184ce215ad926e",
+    "metric_robustness_sha256": "f31748a64e752a8ac167e05ee2f9d101b179291e4a781c532b59e3f10afc681c",
+    "event_horizon_macro_sha256": "5fcce592ffb9d1e8c155ea751a07e80fc580d1fd8cbc3b15c002453b954cf1e7",
+    "event_horizon_family_sha256": "9a9d5b99329a48b283bdc411a373c71ae48f2a6aafcf4658e00f3061f9d24a09",
+    "efficiency_csv_sha256": "82af565663941a4332f93017325d778a3bc1c589a2eb3833ca00d3235008991a"
+  },
+  "known_gaps": [
+    "r52 full training did not enable deterministic Torch algorithms.",
+    "Same-evidence PACE NPZ metadata omits the r66 drop=local flag.",
+    "r75 source sets one Torch thread while the published environment records two.",
+    "C12 alignment raw producer/artifact is not bundled.",
+    "Restricted large replay archives are not distributed."
+  ]
+}

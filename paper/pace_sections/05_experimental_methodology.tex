@@ -1,0 +1,54 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{Research Questions and Protocol}
+
+The evaluation asks four questions. \emph{RQ1} measures whether \PACE{} improves
+the alarm--diagnosis trade-off as normal-time firing becomes costly. \emph{RQ2}
+checks whether the effect is broad across benchmark families, stricter root
+credit, and training seeds. \emph{RQ3} tests whether the conclusion survives
+silence-inclusive, event-level, and bounded-horizon outcome definitions.
+\emph{RQ4} identifies which PACE components matter and measures their
+incremental CPU cost. Complete numerical matrices, raw seed values, provenance,
+and secondary audits are placed in the Supplementary Material.
+
+The admitted panel comprises nine industrial-control and service-management
+families---SWaT, WADI, Eadro, GAIA, RCAEval, DejaVu, PetShop, Nezha, and
+LEMMA-RCA---with 2,012 chronological replay units: 16 continuous streams and
+1,996 case streams. Admission is fixed before scoring and requires temporal
+order, incident/root labels, a usable normal reference, and both fault and
+verified-normal test steps. State resets at case boundaries, labels are joined
+only after actions are frozen, and the nine families receive equal macro
+weight. MSDS is excluded because $72\%$ of its test region is fault-labelled,
+including one $44\%$ segment~\cite{correia2024online}; a score-independent audit
+also corrected fixed GAIA timestamp offsets. The full benchmark/backbone
+inventory and alignment audit are reported in the supplement.
+
+Each family uses its frozen RCA backbone to emit past-available evidence and a
+Top-$k$ ranking; gate comparisons therefore change \emph{when} that ranking is
+exposed, not the ranking itself. We compare \PACE{} with TranAD, Domain-BOCPD
+(BOCPD in figures), MTGFlow, and D3R~\cite{tuli2022tranad,baro,adams2007bocpd,mtgflow,d3r}.
+All methods use pre-test normal references, past-only scores, identical
+case-boundary resets, and the same trimmed calibration map. CATCH and
+TFMAE~\cite{catch,tfmae} are excluded because their official scoring pipelines
+use future context of up to 15 steps.
+
+A common 24-value geometric grid $\alpha\in[0.002,0.30]$ produces measured
+$(\fprn,\jdr@3)$ operating curves, and 41 alarm prices span
+$\lambda\in[0,2]$. Exact-root sensitivity changes only the hit mask from Top-3
+to Top-1. \PACE{} is trained from scratch with seeds 42/43/44; figures report
+mean and population standard deviation across these runs, whereas fixed
+baselines contribute one curve. Numerical failures detected from pre-test
+calibration support remain in the denominator as safe no-fire actions.
+
+NDU+ adds the no-fire option, EDU+ changes fault-step credit to event-level
+credit, and HEDU+ limits correct diagnosis to the first
+$H\in\{5,10,20\}$ event steps. Matched ablations remove confidence attenuation,
+query-conditioned retrieval, or the explicit multiscale memory organisation
+without retuning the remaining protocol. CPU scaling is measured at
+16/64/256 channels after upstream RCA evidence is available and includes
+amortised anchor/memory refresh.
+
+% TODO before final submission: insert the completed three-seed same-evidence
+% PACE/GRU-64/Linear-QR control here and in Results. If page pressure remains,
+% replace Fig. 4(c) (seed-wise gain) with that stronger controlled comparison.

@@ -1,0 +1,25 @@
+\begin{table*}[!t]
+\centering\small
+\caption{Fixed \PACE{} configuration used across benchmark families.}
+\label{tab:supp_hyperparameters}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l l l l}
+\toprule
+Component & Setting & Implemented value & Role \\
+\midrule
+Recent query & Recent window / Patch length & $64$ / $8$ & eight causal patches \\
+Memory & History-bearing scales / horizon & $7$ / $16{,}384$ & exponential history tokens \\
+Memory token & Features / refresh stride & $10$ / $64$ & robust summaries / steps \\
+Equivariance & Anchor window / IQR floor & $1{,}024$ / $10^{-3}$ & trailing robust coordinates \\
+Normalisation & Residual-scale stabiliser & $\varepsilon_{\sigma}=10^{-9}$ & avoids a zero denominator \\
+Attention & Hidden width / heads & $64$ / $4$ & query encoding / memory retrieval \\
+Encoder & Layers / FFN / dropout & $2$ / $128$ / $0$ & Transformer encoder \\
+Optimisation & Optimizer / Learning rate & Adam / $10^{-3}$ & fixed across streams \\
+Optimisation & Batch / Training epochs & $4{,}096$ / $30$ & fixed epoch budget \\
+Envelope & Envelope quantile $q_{\mathrm{env}}$ & $0.99$ & pinball-loss target \\
+Score & Top-channel fraction & $0.25$ & nearest-integer top fraction \\
+Calibration & Threshold reference & median $+8\,\mathrm{IQR}$ trim & operating curves \\
+Operating curve & Level grid & $24$ geometric, $0.002$--$0.30$ & all three RQs \\
+\bottomrule
+\end{tabular}
+\end{table*}

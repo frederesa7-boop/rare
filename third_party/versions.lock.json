@@ -1,0 +1,68 @@
+{
+  "schema_version": "pace-third-party-lock-v1",
+  "projects": [
+    {
+      "id": "aerca",
+      "name": "AERCA",
+      "kind": "rca-ranker",
+      "source_url": "https://github.com/hanxiao0607/AERCA.git",
+      "commit": "c3dd49d88568d77c3e1ecb9a40472cd77a79b930",
+      "licence": "MIT",
+      "licence_class": "public",
+      "redistribution": "license-only",
+      "adapter_module": "rca.exporters.learned"
+    },
+    {
+      "id": "tranad",
+      "name": "TranAD",
+      "kind": "detector-baseline",
+      "source_url": "https://github.com/imperial-qore/TranAD.git",
+      "commit": "7ffb98d0c18189cc3d9ab732b4cb0278200a0af0",
+      "licence": "BSD-3-Clause",
+      "licence_class": "public",
+      "redistribution": "license-only",
+      "adapter_module": "baselines.tranad"
+    },
+    {
+      "id": "mtgflow",
+      "name": "MTGFlow",
+      "kind": "detector-baseline",
+      "source_url": "https://github.com/zqhang/MTGFLOW.git",
+      "commit": "f8cb9ea225fd7e64cfb4556dae3525accac285f5",
+      "licence": "MIT",
+      "licence_class": "public",
+      "redistribution": "license-only",
+      "adapter_module": "baselines.mtgflow",
+      "verified_key_file": {
+        "path": "models/MTGFLOW.py",
+        "sha256": "a24f73293558029010626b7a1faf42f17a6df20874c2c06f632a628889bba5d2"
+      }
+    },
+    {
+      "id": "d3r",
+      "name": "D3R",
+      "kind": "detector-baseline",
+      "source_url": "https://github.com/ForestsKing/D3R.git",
+      "commit": "9a812ce92452f4e685e0f468fd4b54b051aef2b7",
+      "licence": "not-declared-in-source-snapshot",
+      "licence_class": "unknown",
+      "redistribution": "external-only",
+      "adapter_module": "baselines.d3r",
+      "verified_key_file": {
+        "path": "model/dddr.py",
+        "sha256": "29f8eb2f1c243611031bb704c0ab5fb1e81fbb5219804997a4e005dbe408dca0"
+      }
+    },
+    {
+      "id": "petshop",
+      "name": "PetShop RCA",
+      "kind": "dataset-and-reference-code",
+      "source_url": "https://github.com/amazon-science/petshop-root-cause-analysis.git",
+      "commit": "2e96f937c4c044b8b4aad03217592cd52e66db5d",
+      "licence": "Apache-2.0 code; CC-BY-4.0 dataset",
+      "licence_class": "public",
+      "redistribution": "license-only",
+      "adapter_module": "rca.adapters.petshop"
+    }
+  ]
+}

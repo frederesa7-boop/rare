@@ -1,0 +1,87 @@
+\section{Introduction}
+\label{sec:intro}
+\IEEEPARstart{O}{perators} monitoring a networked or cloud service need two
+decisions before diagnostic output becomes actionable. They must decide whether
+the evidence at the current instant warrants an alarm and, if so, which
+component should be investigated. RCA research has strengthened the second
+decision through causal, graph, trace, and multimodal ranking
+~\cite{li2022circa,ikram2022rcd,han2025aerca,tracerca,eadro,nezha}, supported by
+benchmarks such as RCAEval and LEMMA-RCA~\cite{rcaeval,zheng2024lemmarca}. A
+deployed monitor still needs the preceding non-anticipating fire/hold decision:
+whether to expose the current ranking as an alarm from the stream observed so
+far.
+
+Public RCA workflows instead invoke or score localisation within a selected
+case, injection/detection timestamp, or anomaly-derived episode
+~\cite{rcaeval,zheng2024lemmarca,dejavu,baro,tracerca}. We remove that context
+input and replay continuous telemetry and case streams chronologically.
+Figure~\ref{fig:problem} contrasts episode-conditioned localisation with the
+online gate acting before a fixed Top-$k$ ranking is exposed; its timelines
+show protocol order rather than measured traces.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{0.82\textwidth}{!}{\input{fig/pace_fig1_problem_pic.tex}}
+\caption{Where the online gate enters an RCA workflow.}
+\label{fig:problem}
+\end{figure*}
+
+A time-series anomaly detector is a natural candidate for this interface, but
+anomaly salience and diagnostic usefulness need not coincide. Transformer-,
+flow-, diffusion-, and frequency-aware detectors provide diverse multivariate
+score models~\cite{tuli2022tranad,mtgflow,d3r,catch,tfmae}. As a fault
+propagates, a large downstream deviation can accompany a diffuse ranking,
+whereas an earlier, smaller deviation may expose the correct root. Evaluation
+must therefore couple the exposed ranking with its normal-time alarm burden.
+
+The preceding decision is also regime-dependent. A residual that is unusual
+under one workload may be routine under another, while a single global normal
+threshold cannot express which historical regime resembles the recent state.
+The gate must construct that reference from past-only context, remain compatible
+with heterogeneous ranker evidence, and expose a calibrated action rather than
+an unbounded anomaly score. These requirements motivate a conditional normal
+envelope rather than a second localisation model.
+
+\PACE{} (Prediction-residual Alarm gating with Calibrated Envelopes) occupies
+this interface. It turns the recent 64-step state into a query over seven
+past-only history scales, attenuates incompatible retrieval, and predicts a
+residual envelope in coordinates supplied by a rolling median/IQR anchor. A
+trimmed empirical order statistic converts envelope excess into a fire/hold
+action. A fire exposes the fixed Top-$k$ unchanged; \PACE{} neither reranks
+candidates nor fits on fault or root labels.
+
+The three elements serve distinct roles. Recent-conditioned retrieval chooses
+which past regimes are relevant; confidence attenuation limits reliance on a
+poor match; and the robust anchor restores the current channel's location and
+scale before a common calibration map is applied. Their separation lets the
+same gate architecture operate across ranker families while the controlled
+ablations test retrieval, scale organisation, and attenuation without changing
+the attached diagnosis.
+
+Net Diagnostic Utility (NDU) evaluates the resulting operating curve by
+subtracting priced normal-time firing from root-correct exposure. Its
+silence-inclusive and event-level variants test the no-fire option and remove
+fault-duration weighting, respectively.
+
+This formulation separates three objects that are often collapsed: anomaly
+evidence determines whether the current state is unusual, the frozen RCA
+ranker determines which causes accompany that state, and the gate determines
+whether the ranking reaches an operator. \PACE{} changes only the third object.
+The resulting comparison therefore asks whether its temporal context and
+envelope improve exposure decisions under the same diagnostic evidence, not
+whether it can replace the upstream ranker.
+
+\paragraph{Contributions}
+The paper makes three contributions.
+\begin{enumerate}
+    \item It formulates a non-anticipating RCA exposure protocol in which a fire
+    is useful only when the fixed Top-$k$ contains the event root.
+
+    \item It introduces a fault/root-label-free gate combining
+    recent-conditioned multiscale retrieval, confidence-attenuated envelopes,
+    and trimmed empirical calibration without changing the ranking.
+
+    \item It evaluates the interface on nine families using NDU/NDU+,
+    fixed-horizon event outcomes, same-evidence and component controls, and
+    measured incremental CPU overhead.
+\end{enumerate}

@@ -1,0 +1,490 @@
+\FloatBarrier
+
+\appendix[Supplementary Robustness, Provenance, and Limitations]
+\label{app:limitations}
+
+\subsection{Dataset Alignment Audit}
+
+The pre-scoring audit corrected two fixed alignment defects independently of
+all gate scores. GAIA labels carried an eight-hour time-zone offset, confirmed
+by an offset sweep with a unique alignment spike at $-8$,h. The correction
+realigns $290$ incident windows on each of three streams, changes the labelled
+fault-step count from $5{,}963$ to $6{,}160$ per stream, and removes $1{,}682$
+fault-overlapping records from each calibration segment. MSDS was realigned by
+a constant $55$-step shift; its $577$ incident windows retain the same extent,
+while root-cause visibility inside them rises from $7.3\%$ to $16.3\%$.
+DejaVu was audited and left unchanged, and Nezha and LEMMA-RCA were built from
+Unix-UTC timestamps without correction. Every gate uses the same corrected
+labels and exclusion masks.
+
+
+
+\subsection{Benchmark and Replay Inventory}
+
+The main paper keeps only the compact benchmark summary needed for the central
+evaluation. Table~\ref{tab:benchmark_summary} records the complete family,
+system setting, monitored entities, frozen evidence interface, and source used
+by the admitted nine-family panel.
+
+\input{tables/benchmark_summary}
+
+\FloatBarrier
+
+\subsection{Backbone, Adapter, and Configuration Inventory}
+
+The main paper summarises the adapter contract and fixed configuration.
+Table~\ref{tab:supp_backbones} lists, for each family, the ranker or local
+exporter, the residual evidence passed to the gate, and the number of later
+positions used only for threshold calibration. Backbone names indicate method
+provenance rather than unchanged reproduction, and fitted estimator weights and
+thresholds remain stream/ranker-specific. The legacy artifact tag
+\texttt{A3-E} refers to the PACE envelope estimator described in
+Sec.~\ref{sec:method:envelope}; it is not a separate method. For SWaT, the six
+learned exporters are AERCA-, CrGSTA-, FEDformer-, GVAR-, CausalRCA-, and
+iTransformer-style (one stream each). BARO and $n$-sigma entries are per-step
+kernels rather than the published window-level BARO pipeline. In the LEMMA
+row, KPI and SLO denote key performance indicator and service-level objective,
+respectively.
+
+\input{tables/supp_backbone_contract.tex}
+
+Table~\ref{tab:supp_protocol_boundary} records the protocol boundary of the
+five public workflows used to motivate the gate--ranker interface. The middle
+column states the context available before localisation, and the final column
+identifies the repository evidence used in the audit. This is a workflow audit,
+not a reimplementation or a claim that all five methods receive an identical
+incident interval.
+
+\begin{table}[H]
+\centering\small
+\caption{Context available before localisation in five public RCA workflows.}
+\label{tab:supp_protocol_boundary}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l l l}
+\toprule
+Workflow & Context present before localisation & Boundary evidence \\
+\midrule
+RCAEval & injection/anomaly timestamp or selected failure case & \texttt{inject\_time.txt}; RCA call uses anomaly timestamp \\
+LEMMA-RCA & named fault case (e.g., 20211203) & case-specific FastPC evaluation \\
+DejaVu & failure timestamp; root cause retained as annotation & \texttt{faults.csv}; timestamp expands into windows \\
+BARO & detected anomaly set & BOCPD anomalies feed robust scorer \\
+TraceRCA & case files and, for several jobs, detected anomalies & Makefile links detection outputs to localisation jobs \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\FloatBarrier
+
+Table~\ref{tab:supp_hyperparameters} consolidates the fixed query, memory,
+anchor, optimisation, scoring, and calibration settings used across all
+families. The values are the implemented shared configuration rather than a
+claim of global optimality; only fitted weights and calibrated thresholds vary
+by stream/ranker pair.
+
+\input{tables/supp_hyperparameters.tex}
+
+\FloatBarrier
+
+\subsection{Detailed Research-Stream Positioning}
+
+Table~\ref{tab:supp_positioning} records the decision treated as first-class by
+each neighbouring research stream. A check mark denotes explicit coverage in a
+typical deployment, whereas $\sim$ denotes partial coverage or a decision
+outside the stream's primary focus. The table is a positioning aid rather than
+an exhaustive quality ranking.
+
+\begin{table*}[!t]
+\centering\small
+\caption{Decision coverage of representative research streams.}
+\label{tab:supp_positioning}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{l l ccccccc}
+\toprule
+Research stream & Representative approaches
+ & \rotatebox[origin=l]{90}{Ranks roots}
+ & \rotatebox[origin=l]{90}{Detects abnorm.}
+ & \rotatebox[origin=l]{90}{Online, non-antic.}
+ & \rotatebox[origin=l]{90}{Calibrated fire rule}
+ & \rotatebox[origin=l]{90}{Label-free}
+ & \rotatebox[origin=l]{90}{Prices normal firing}
+ & \rotatebox[origin=l]{90}{Joint fire+rank} \\
+\midrule
+RCA after incident & TraceRCA, Eadro, AERCA
+ & \checkmark & $\sim$ & $\sim$ & & $\sim$ & & \\
+TS anomaly detection & TranAD, MTGFlow, D3R
+ & & \checkmark & \checkmark & $\sim$ & \checkmark & & \\
+Online calibration / change & BOCPD, split-conformal,
+ACI
+ & & $\sim$ & \checkmark & \checkmark & \checkmark & $\sim$ & \\
+Alarm management & EEMUA-191/ISA-18.2, alert-storm
+denoising
+ & & & \checkmark & $\sim$ & \checkmark & \checkmark & \\
+Selective prediction / defer & Reject option, downstream-agent
+deferral
+ & & $\sim$ & $\sim$ & $\sim$ & & $\sim$ & \\
+\midrule
+\textbf{This work} & \PACE{}
+ & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark &
+\checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Silence-Inclusive Operating Envelope}
+\label{app:nduplus}
+
+The primary active-policy result in Fig.~\ref{fig:operating_utility} maximises over non-degenerate firing policies; complete family-level values appear in Table~\ref{tab:supp_active_perfam}.
+Table~\ref{tab:nduplus} appends the no-fire action, so a gate that is worse
+than silence receives the floor rather than a negative utility. \PACE{} entries
+are the mean and population standard deviation over seeds 42/43/44, whereas
+baseline entries are fixed point estimates. The complete
+NDU+ and event-level curves are shown in Fig.~\ref{fig:outcome_robustness} of the main paper. The final \PACE{} mean
+leads from $\lambda=0.35$ through $\lambda=1.75$. Its advantage over the
+best comparator is $0.030$ at $\lambda=0.5$ and $0.022$ at
+$\lambda=1$. At $\lambda=2$, TranAD is slightly higher
+($0.049$ versus $0.045\pm0.012$), which marks the high-price boundary of
+the claim.
+
+\begin{table}[!t]
+\centering\small
+\caption{Complete-panel silence-inclusive $\ndu^{+}@3$.}
+\label{tab:nduplus}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l cccccc}
+\toprule
+Method & $\lambda{=}0$ & $\lambda{=}0.2$ & $\lambda{=}0.35$ & $\lambda{=}0.5$ & $\lambda{=}1.0$ & $\lambda{=}2.0$ \\
+\midrule
+\PACE{}        & $0.211\!\pm\!0.013$ & $0.155\!\pm\!0.013$ & \textbf{$0.128\!\pm\!0.010$} & \textbf{$0.112\!\pm\!0.011$} & \textbf{$0.078\!\pm\!0.011$} & $0.045\!\pm\!0.012$ \\
+TSAD-TranAD    & 0.292 & \textbf{0.183} & 0.119 & 0.081 & 0.056 & \textbf{0.049} \\
+Domain-BOCPD   & 0.264 & 0.161 & 0.111 & 0.082 & 0.044 & 0.036 \\
+Domain-MTGFlow & \textbf{0.293} & 0.160 & 0.085 & 0.053 & 0.028 & 0.016 \\
+Domain-D3R     & 0.290 & 0.164 & 0.094 & 0.059 & 0.033 & 0.025 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Fixed-Horizon Event Robustness}
+\label{app:fixed_horizon}
+
+Table~\ref{tab:supp_hedu} restricts diagnostic credit to the first
+$H\in\{5,10,20\}$ event steps. \PACE{} entries are the mean and population
+standard deviation over seeds 42/43/44. Every cell retains all 2,012 admitted
+replays and all events; 68 seed--stream PACE score exports with insufficient
+finite calibration support are retained as safe no-fire actions rather than
+being dropped. Two independent complete replays produced identical result
+file hashes.
+
+\begin{table*}[!t]
+\centering\small
+\caption{Silence-inclusive fixed-horizon event utility
+$\mathrm{HEDU}^{+}@3(H,\lambda)$.}
+\label{tab:supp_hedu}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l ccc ccc}
+\toprule
+& \multicolumn{3}{c}{$\lambda=0.5$} & \multicolumn{3}{c}{$\lambda=1$} \\
+Method & $H=5$ & $H=10$ & $H=20$ & $H=5$ & $H=10$ & $H=20$ \\
+\midrule
+\PACE{} & $\mathbf{0.172\!\pm\!0.004}$ & $\mathbf{0.217\!\pm\!0.004}$ & $\mathbf{0.260\!\pm\!0.005}$ & $\mathbf{0.120\!\pm\!0.002}$ & $\mathbf{0.154\!\pm\!0.003}$ & $\mathbf{0.194\!\pm\!0.005}$ \\
+TSAD-TranAD & 0.138 & 0.181 & 0.214 & 0.050 & 0.085 & 0.110 \\
+Domain-BOCPD & 0.108 & 0.133 & 0.180 & 0.038 & 0.051 & 0.082 \\
+Domain-MTGFlow & 0.042 & 0.060 & 0.095 & 0.000 & 0.000 & 0.021 \\
+Domain-D3R & 0.058 & 0.087 & 0.123 & 0.023 & 0.026 & 0.052 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+At $H=20$, the utility-selected \PACE{} policies have mean event coverage
+$0.351\pm0.008$ and restricted delay $14.21\pm0.16$ at $\lambda=0.5$;
+at $\lambda=1$, coverage is $0.296\pm0.008$ and delay is
+$15.20\pm0.21$. TranAD has higher coverage ($0.412$ and $0.384$) and shorter
+restricted delay ($12.88$ and $13.35$), but also enough additional normal-time
+firing to yield lower priced utility. Reporting coverage with censored delay
+makes that trade-off explicit and avoids a diagnosed-events-only latency
+claim.
+
+
+
+\FloatBarrier
+
+\subsection{Additional Operating-Curve Detail}
+
+Table~\ref{tab:supp_active_perfam} expands the primary active-policy result to
+all nine families, all five gates, and the three declared prices. \PACE{} cells are
+mean $\pm$ population standard deviation over seeds 42/43/44, baseline cells
+are fixed, the Macro row is the equal-family mean, and bold marks row-best. The \PACE{}
+row-best count rises from $3/9$ at $\lambda=0.2$ to $5/9$ at $0.5$ and $7/9$
+at $1$, while the negative GAIA value and zero DejaVu value at $\lambda=1$
+show that row-best does not always imply positive utility.
+The corresponding two-dimensional operating geometry is promoted to
+Fig.~\ref{fig:operating_utility}(a)--(b) of the main paper.
+
+
+
+\input{tables/supp_active_perfamily_three_prices.tex}
+
+\FloatBarrier
+
+Table~\ref{tab:seedpoints} separates training dispersion from the fixed
+baseline comparisons: the left block reports active-policy NDU and the right
+block reports silence-inclusive NDU+ for the same seed.
+
+\begin{table}[!t]
+\centering\small
+\caption{\PACE{} utility by training seed.}
+\label{tab:seedpoints}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{c ccc ccc}
+\toprule
+& \multicolumn{3}{c}{Active policy} & \multicolumn{3}{c}{$\ndu^{+}$} \\
+Seed & $\lambda{=}0.5$ & $\lambda{=}1$ & $\lambda{=}2$
+& $\lambda{=}0.5$ & $\lambda{=}1$ & $\lambda{=}2$ \\
+\midrule
+42 & 0.107 & 0.066 & $-$0.003 & 0.112 & 0.087 & 0.056 \\
+43 & 0.125 & 0.078 & 0.019 & 0.125 & 0.085 & 0.051 \\
+44 & 0.097 & 0.044 & $-$0.042 & 0.098 & 0.062 & 0.028 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+All three seeds use the same $2{,}012$ admitted replay units. A numerical audit
+found 68 seed--stream exports (31/3/34 for seeds 42/43/44) with no finite
+post-trim calibration support. The failure was detected independently of test
+labels, roots, and outcomes. These units remain in every denominator and are
+evaluated as the safe no-fire action; none is silently removed. This convention
+is also used by the fixed-horizon audit above.
+
+
+\subsection{Same-Evidence Envelope Control}
+
+The completed three-seed same-evidence control holds the residual stream,
+normal training positions, rolling anchor, target, optimisation, score
+reduction, and calibration fixed across envelope estimators. Table~\ref{tab:supp_sameinput}
+reports the three-seed mean$\pm$population-standard-deviation summary used in the
+main paper, and Table~\ref{tab:supp_sameinput_raw} reports the raw macro values
+for every method and seed. The uploaded artifact files additionally contain the
+full family-level values.
+
+\begin{table*}[!t]
+\centering\small
+\caption{Three-seed same-evidence envelope comparison (2,012 units; mean$\pm$population std).}
+\label{tab:supp_sameinput}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l ccc ccc}
+\toprule
+& \multicolumn{3}{c}{Active-policy NDU} & \multicolumn{3}{c}{NDU+} \\
+Envelope & $\lambda{=}0.2$ & $\lambda{=}0.5$ & $\lambda{=}1.0$
+& $\lambda{=}0.2$ & $\lambda{=}0.5$ & $\lambda{=}1.0$ \\
+\midrule
+\PACE{} & \textbf{0.1547$\pm$0.0125} & \textbf{0.1098$\pm$0.0112} & \textbf{0.0627$\pm$0.0142}
+& \textbf{0.1547$\pm$0.0125} & \textbf{0.1115$\pm$0.0107} & \textbf{0.0783$\pm$0.0114} \\
+GRU-64 & 0.1174$\pm$0.0029 & 0.0595$\pm$0.0038 & -0.0009$\pm$0.0146
+& 0.1174$\pm$0.0029 & 0.0691$\pm$0.0002 & 0.0502$\pm$0.0003 \\
+Linear QR & 0.1163$\pm$0.0027 & 0.0521$\pm$0.0025 & 0.0229$\pm$0.0023
+& 0.1163$\pm$0.0027 & 0.0524$\pm$0.0024 & 0.0301$\pm$0.0017 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\centering\scriptsize
+\caption{Raw macro same-evidence values by seed.}
+\label{tab:supp_sameinput_raw}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l c ccc ccc}
+\toprule
+Method & Seed & \multicolumn{3}{c}{Active-policy NDU} & \multicolumn{3}{c}{NDU+}\\
+& & $\lambda{=}0.2$ & $\lambda{=}0.5$ & $\lambda{=}1.0$ & $\lambda{=}0.2$ & $\lambda{=}0.5$ & $\lambda{=}1.0$ \\
+\midrule
+\PACE{} & 42 & 0.1572 & 0.1073 & 0.0664 & 0.1572 & 0.1116 & 0.0874\\
+\PACE{} & 43 & 0.1687 & 0.1246 & 0.0779 & 0.1687 & 0.1246 & 0.0853\\
+\PACE{} & 44 & 0.1383 & 0.0975 & 0.0438 & 0.1383 & 0.0983 & 0.0622\\
+GRU-64 & 42 & 0.1213 & 0.0620 & 0.0071 & 0.1213 & 0.0693 & 0.0497\\
+GRU-64 & 43 & 0.1145 & 0.0623 & 0.0116 & 0.1145 & 0.0692 & 0.0503\\
+GRU-64 & 44 & 0.1165 & 0.0542 & -0.0213 & 0.1165 & 0.0688 & 0.0505\\
+Linear QR & 42 & 0.1149 & 0.0498 & 0.0200 & 0.1149 & 0.0503 & 0.0280\\
+Linear QR & 43 & 0.1200 & 0.0556 & 0.0256 & 0.1200 & 0.0558 & 0.0322\\
+Linear QR & 44 & 0.1139 & 0.0510 & 0.0232 & 0.1139 & 0.0511 & 0.0299\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Architecture-Equivalent CPU Microbenchmark}
+
+The final \PACE{} inference graph, GRU-64, and Linear QR were
+measured on a 13th-generation Intel Core i5-13400F with two PyTorch threads.
+After 20 warm-up iterations, latency is the median over 100 one-step forwards.
+Table~\ref{tab:efficiencyoverhead} reports parameters, 32-bit floating-point
+(FP32) model size, median amortised milliseconds per step, and 256-channel
+throughput for random
+architecture-equivalent weights. \PACE{} includes the amortised cost of
+rebuilding the rolling anchor and seven
+memory tokens at the 64-step refresh stride; the recent-only controls include
+the same anchor refresh. Parameter counts include only modules used by
+inference. These measurements expose architecture scaling and are not an
+end-to-end production-latency claim.
+
+\input{tables/r75_efficiency_overhead.tex}
+
+\FloatBarrier
+
+\subsection{PACE Core-Component Ablation by Seed}
+
+Table~\ref{tab:coreabl} extends the two primary-price columns in the main paper
+with $\lambda=2$. In its component columns, Q denotes recent-conditioned
+retrieval, MS denotes explicit multiscale history, and G denotes the
+null-versus-memory confidence gate; utility cells are mean $\pm$ population
+standard deviation over three seeds. Table~\ref{tab:coreablseed} then gives the
+unaggregated seed points. The pooled-history variant retains the full
+$64$--$16{,}384$ horizon but compresses it into one key, so query-conditioned
+selection is not applicable in that row.
+All three matched subtractions reduce active-policy NDU in every seed at the
+primary price. The supporting prices preserve the same mean ordering, although
+the magnitude varies by seed. These rows use the same complete panel and
+deterministic evaluator as \PACE{}.
+
+\begin{table*}[!t]
+\centering\small
+\caption{Matched three-seed \PACE{} component ablation.}
+\label{tab:coreabl}
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l ccc ccc}
+\toprule
+Variant & Q & MS & G & $\lambda{=}0.5$ & $\lambda{=}1.0$ & $\lambda{=}2.0$ \\
+\midrule
+\textbf{Full \PACE{}} & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{$0.1098\!\pm\!0.0112$} & \textbf{$0.0627\!\pm\!0.0142$} & \textbf{$-0.0086\!\pm\!0.0250$} \\
+w/o confidence gate & $\checkmark$ & $\checkmark$ & -- & $0.0976\!\pm\!0.0131$ & $0.0460\!\pm\!0.0125$ & $-0.0404\!\pm\!0.0139$ \\
+w/o query conditioning & -- & $\checkmark$ & $\checkmark$ & $0.0753\!\pm\!0.0132$ & $-0.0138\!\pm\!0.0264$ & $-0.1686\!\pm\!0.0516$ \\
+single pooled-history token & n/a & -- & $\checkmark$ & $0.0921\!\pm\!0.0126$ & $0.0272\!\pm\!0.0261$ & $-0.0835\!\pm\!0.0541$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Per-seed active-policy NDU for the component ablation.}
+\label{tab:coreablseed}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l c ccc}
+\toprule
+Variant & Seed & $\lambda{=}0.5$ & $\lambda{=}1$ & $\lambda{=}2$ \\
+\midrule
+Full \PACE{} & 42 & 0.1073 & 0.0664 & $-$0.0033 \\
+             & 43 & 0.1246 & 0.0779 & 0.0191 \\
+             & 44 & 0.0975 & 0.0438 & $-$0.0415 \\
+\midrule
+w/o confidence gate & 42 & 0.1045 & 0.0520 & $-$0.0241 \\
+                    & 43 & 0.1091 & 0.0574 & $-$0.0391 \\
+                    & 44 & 0.0792 & 0.0286 & $-$0.0581 \\
+\midrule
+w/o query conditioning & 42 & 0.0644 & $-$0.0364 & $-$0.2064 \\
+                       & 43 & 0.0939 & 0.0233 & $-$0.0956 \\
+                       & 44 & 0.0675 & $-$0.0284 & $-$0.2038 \\
+\midrule
+single pooled-history token & 42 & 0.0960 & 0.0361 & $-$0.0613 \\
+                      & 43 & 0.1052 & 0.0539 & $-$0.0312 \\
+                      & 44 & 0.0751 & $-$0.0082 & $-$0.1581 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The silence-inclusive summaries in Table~\ref{tab:coreablsecondary} are
+secondary checks. Cells are mean $\pm$ population standard deviation over the
+three seeds, and every subtraction lowers mean NDU+ at $\lambda=0.5$ and $1$.
+
+\begin{table}[!t]
+\centering\scriptsize
+\caption{Silence-inclusive component-ablation summary.}
+\label{tab:coreablsecondary}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l cc}
+\toprule
+Variant & NDU+ $.5$ & NDU+ $1$ \\
+\midrule
+Full \PACE{} & $0.1115\!\pm\!0.0107$ & $0.0783\!\pm\!0.0114$ \\
+w/o confidence gate & $0.0996\!\pm\!0.0124$ & $0.0675\!\pm\!0.0098$ \\
+w/o query conditioning & $0.0812\!\pm\!0.0101$ & $0.0482\!\pm\!0.0039$ \\
+single pooled-history token & $0.0961\!\pm\!0.0074$ & $0.0582\!\pm\!0.0031$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+
+\paragraph{Memory-layout audit.} For implementation fidelity, the stored memory
+tensor reserves seven history-bearing rows. Ranges unavailable early in replay
+use deterministic empty tokens identified by their valid-fraction and duration
+features. One leading history-free compatibility row is also created by the
+degenerate $[64,64)$ interval. It contains no historical samples, is retained
+because all reported PACE models use the same tensor layout, and is not counted
+as an additional memory scale.
+
+\subsection{Stream-Weighted and Family-Omission Robustness}
+
+The deterministic final-model audit varies reporting conventions without
+changing a score or operating point. Family-first macro and stream-weighted
+aggregation rank \PACE{} first for every seed at
+$\lambda\in\{0.5,1,2\}$. Leave-one-family-out evaluation gives the same
+ordering: \PACE{} retains active-policy rank one for all nine omissions and all
+three seeds at each reported price ($27/27$ at each price).
+
+\subsection{Operating Envelope and Calibration Boundary}
+
+NDU selects the best measured test-curve point for each price, so it shows that
+a favourable operating trade-off exists on the audited curve; it does not show
+that an operator can identify the same point before future replay. \PACE{}
+controls when an existing ranking is exposed, not whether the upstream ranker
+is executed. NDU prices normal-time firing per step and therefore does not
+measure total ticket, episode, or RCA-computation cost.
+
+The finite order statistic is used with a trimmed empirical calibration
+reference. Overlapping history windows, rolling anchors, trimming, and future
+regime shift weaken exchangeability-like interpretations and preclude a future
+false-positive-rate guarantee. The causal online context excludes the current
+sample from its own prediction, but it is not filtered with event labels.
+Earlier anomalous observations can therefore enter later windows, anchors, and
+memory, and sustained contamination is not covered by a clean-memory guarantee.
+
+\subsection{Artifact and Data Availability}
+
+The reproducibility package contains manuscript sources, replay and analysis
+scripts, frozen derived score/timeline artifacts used by the reported tables,
+environment records, unit tests, and an artifact-lineage manifest. The formal
+PACE benchmark exports operating points, NDU/NDU+, event-level utility,
+leave-one-family-out, stream-weighted aggregation, Pareto, same-evidence,
+component-ablation,
+and CPU-overhead results. No public archival URL is claimed in this manuscript
+version. Raw benchmark telemetry is not repackaged; access remains subject to
+each source licence.
+
+\subsection{Threats to Validity}
+
+The nine-family panel is heterogeneous but not a probability sample of
+production systems, and three training seeds quantify only observed training
+dispersion. The paper therefore reports deterministic fixed-panel differences,
+not population-level significance. Family-first aggregation gives each system
+equal weight, and the stream-weighted sensitivity preserves the reported
+high-price ordering. At the extreme $\lambda=2$, active-policy \PACE{} is
+negative on average and silence-inclusive TranAD is slightly higher.
+
+The admitted panel is dominated numerically by case-stream replay units whose
+state resets at case boundaries. The 16 continuous units are substantially
+longer, and 13 contain multiple labelled events, so the replay does exercise
+long-horizon and cross-event state on a limited subset; it does not establish
+generalisation across a broad population of persistent services. Fixed baseline
+checkpoints also do not expose baseline training-seed variation. Finally, the
+measured test-curve maximisation is an offline envelope, not a prospective
+threshold-selection guarantee. Earlier anomalies can contaminate later windows,
+anchors, and memory under future drift.
+
+The CPU benchmark measures the incremental gate on one processor and three
+channel counts. It includes amortised feature refresh but excludes the upstream
+RCA inference that produces the evidence vector.
+
+Latency on other hardware, under concurrent services, or at dimensions above
+256 channels requires a new measurement.

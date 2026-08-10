@@ -1,0 +1,12 @@
+PACE reproducibility package
+Copyright 2026 PACE authors
+
+First-party source code is licensed under Apache-2.0.
+
+Third-party names are used for interoperability and provenance. Any vendored
+third-party material remains under its original licence and is listed in
+third_party/README.md and third_party/licenses/. No unlicensed D3R
+implementation is distributed.
+
+Benchmark datasets are not part of this software licence. See DATA.md for
+availability, placement, and redistribution boundaries.

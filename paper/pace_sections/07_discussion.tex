@@ -1,0 +1,34 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Mechanism and Operational Interpretation}
+
+The results support a specific mechanism-level interpretation. The recent state
+queries multiscale historical memory, while the rolling median/IQR anchor fixes
+the output coordinate system and the null-versus-memory coefficient attenuates
+retrieval. The matched subtraction in Fig.~\ref{fig:components_cost}(a)
+shows the largest degradation when query conditioning is removed; pooled history
+and confidence removal also reduce utility. Combined with
+Fig.~\ref{fig:operating_utility}, the evidence indicates that PACE does not
+improve the high-firing portion of the operating plane so much as add useful
+low-normal-firing policies that become preferable once alarms carry material
+cost.
+
+The CPU result bounds only the added gate stage after upstream RCA evidence is
+available. End-to-end service latency additionally depends on the ranker and
+deployment stack.
+
+\subsection{Threats to Validity}
+
+Equal-family aggregation prevents large replay inventories from determining the
+macro; stream-weighted and leave-one-family-out audits preserve the reported
+ordering. The nine families remain heterogeneous benchmarks rather than a
+probability sample of production systems, and three seeds quantify observed
+training dispersion rather than population uncertainty. Most replay units are
+short case streams with boundary resets; only 16 are persistent continuous
+streams, so broader persistent-service generalisation is not established.
+Finally, finite calibration support, temporal dependence, distribution shift,
+and earlier anomalies entering later anchors or memory can affect prospective
+behaviour. The bounded-horizon audit retains undiagnosed incidents through
+censoring, but its horizon is still a benchmark choice rather than a service
+level objective.

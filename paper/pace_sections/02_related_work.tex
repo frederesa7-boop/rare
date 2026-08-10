@@ -1,0 +1,116 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{RCA and Its Triggering Context}
+
+Online-service RCA is commonly posed as localisation within an identified
+incident. TraceRCA exploits request execution and dependencies, while Eadro and
+Nezha combine observability modalities~\cite{tracerca,eadro,nezha}. CIRCA, RCD,
+and AERCA instead derive rankings from causal, discovery, or learned innovation
+evidence~\cite{li2022circa,ikram2022rcd,han2025aerca}. These approaches improve
+which services or signals rank highest after context has been supplied. Their
+evidence is complementary: traces encode request paths, multimodal systems join
+metrics and logs or traces, and causal methods exploit dependency or
+intervention structure. The present work does not replace these ranking
+mechanisms; it treats their time-indexed evidence and ordering as a backbone.
+
+RCAEval and LEMMA-RCA broaden cross-method and multidomain evaluation
+~\cite{rcaeval,zheng2024lemmarca}, but audited workflows still invoke or score
+localisation within a selected case, injection/detection timestamp, or
+anomaly-derived input~\cite{rcaeval,zheng2024lemmarca,dejavu,baro,tracerca}.
+A ranker can therefore localise well without defining when a live monitor
+should expose its output. \PACE{} addresses this preceding gate--ranker
+interface while leaving the RCA method interchangeable. This distinction also
+changes evaluation: a useful action requires both a fire and a root-correct
+ranking, while a normal-time fire incurs operator burden even if its anomaly
+score is statistically large.
+
+This interface is narrower than incident detection and broader than thresholding
+a localisation score. It assumes that the ranker can already emit causal,
+statistical, or learned evidence at each step, but it does not assume that an
+incident boundary has been supplied. Conversely, it evaluates the exposed
+ranking rather than treating every detected deviation as equally useful. The
+gap is therefore when to surface an available diagnosis, not how to infer a new
+cause ordering.
+
+\subsection{Detection, Calibration, and Diagnostic Utility}
+
+Time-series anomaly metrics show why timestamp accuracy alone is insufficient.
+Point adjustment can over-credit a segment after one hit~\cite{kim2022}, while
+affiliation, eTaPR, VUS, Range-AUC, and composite evaluation account for
+proximity, extent, tolerance, or multiple criteria
+~\cite{huet2022affiliation,hwang2022etapr,paparrizos2022vus,garg2021evaluation}.
+None requires a fired alarm to carry a correct root ordering. NDU instead
+credits only simultaneous fire and root-correct Top-$k$, propagates no
+pointwise credit, and prices normal firing. This follows cost curves,
+decision-curve net benefit, and streaming anomaly utility
+~\cite{drummond2006costcurves,vickers2006decisioncurve,lavin2015nab}. The
+event-level companion gives each incident equal weight, whereas fixed-horizon
+variants prevent a method from earning credit arbitrarily late in a long
+event. These are diagnostic-exposure outcomes rather than replacements for
+generic anomaly-detection metrics.
+
+This joint requirement matters when the detector and ranker disagree over
+time. A detector-only metric can reward a fire during a large propagated
+deviation even when the attached ranking misses the root; a ranker-only metric
+can reward a correct ordering that is never exposed. Their conjunction credits
+only actions that could direct an operator toward the labelled cause.
+
+Gate scores can come from diverse detectors: TranAD, MTGFlow, and D3R provide
+transformer, flow, and diffusion/reconstruction evidence, while CATCH and
+TFMAE are frequency-aware alternatives
+~\cite{tuli2022tranad,mtgflow,d3r,catch,tfmae}. Under common replay, these
+methods supply scores and the fixed RCA backbone supplies rankings, separating
+anomaly salience from diagnostic exposure. This common interface also permits
+the same calibration map to be applied after otherwise different score
+generators, so operating curves reflect fire timing rather than incompatible
+threshold conventions.
+
+BOCPD models run length and regime change~\cite{adams2007bocpd}; conformal
+prediction ranks a score against calibration data under exchangeability
+~\cite{shafer2008conformal,lei2018conformal}, with adaptive variants addressing
+distribution shift~\cite{gibbs2021adaptive}. \PACE{} uses a trimmed empirical
+order statistic for shared operating-curve analysis. Its chronological and
+exchangeability limitations are stated in Sec.~\ref{sec:discussion}. Unlike a
+prospective conformal guarantee, the reported NDU envelope selects among a
+fixed grid on completed replay; it establishes an available trade-off, not
+future threshold validity.
+
+The conditional envelope and the final calibration solve different problems.
+The envelope predicts a context-dependent channel reference before observing
+the current residual; calibration maps the resulting scalar excess to a common
+operating grid. A strong calibrator cannot repair an envelope that removes the
+wrong regime variation, and a conditional predictor alone does not determine
+an operator-facing firing level. Keeping the two stages explicit enables both
+same-evidence envelope controls and common score-to-action comparisons.
+
+\subsection{Alarm Management and Selective Exposure}
+
+Alarm-management standards treat operator attention as finite
+~\cite{eemua191,isa182}; alert storms and redundant network alarms similarly
+motivate denoising and prioritisation~\cite{zhao2020alertstorm,steinder2004survey}.
+This supports placing the price of normal-time firing on the operating axis,
+although NDU does not model ticket fragmentation or total downstream cost.
+The price is consequently a sensitivity parameter rather than a claimed
+universal conversion between a diagnosis and an alarm.
+
+Reject-option and selective classification choose whether to emit a model
+output, trading coverage against risk~\cite{chow1970reject,elyaniv2010selective}.
+Learning-to-defer methods additionally model an external decision-maker's
+behaviour~\cite{madras2018defer,mozannar2020defer}. \PACE{} instead exposes or
+withholds a fixed RCA ranking: a fire earns credit only when that ranking is
+root-correct, and normal-time exposure incurs the explicit alarm price. This
+selective-exposure formulation couples timing, ranking utility, and alarm
+burden without retraining the downstream ranker. A hold is therefore not a
+handoff to a modelled expert, and NDU is not a risk--coverage curve: the action,
+benefit, and harm are all defined on the alarm--ranking pair.
+
+Nor does a hold assert that the ranking is incorrect. It states that the
+evidence does not justify operator-facing exposure at the selected alarm price.
+The ranking may therefore remain available to other automated consumers while
+the gate regulates human-facing alarms.
+
+Taken together, prior work supplies capable rankers, anomaly scores,
+calibration principles, and decision-theoretic rejection, but not their joint
+evaluation at the online RCA exposure boundary. PACE combines these pieces
+without claiming a new causal ranker or a prospective calibration guarantee.

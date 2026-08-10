@@ -1,0 +1,285 @@
+{
+  "schema_version": "pace-experiment-dag-v1",
+  "defaults": {"suite": "main", "mode": "auto"},
+  "families": ["SWaT", "Eadro", "GAIA", "RCAEval", "DejaVu", "PetShop", "Nezha", "WADI", "LEMMA"],
+  "seeds": [42, 43, 44],
+  "replay_units": 2012,
+  "alpha_count": 24,
+  "lambda_count": 41,
+  "experiments": [
+    {
+      "id": "panel_protocol",
+      "claim_ids": ["C01"],
+      "suites": ["main"],
+      "title": "Locked nine-family replay panel and evaluation protocol",
+      "classification": "frozen-cache-reevaluation",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": [],
+      "verification": {
+        "status": "published-result-verification",
+        "checks": ["context_scope"],
+        "files": [{"path": "artifacts/manifests/context_manifest.json", "sha256": "21901e54bcdb6ab2ad3c50a4b3b62df91591cf5a7246c625176994b8d39a2b66"}]
+      },
+      "modes": {
+        "verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/manifests/context_manifest.json"], "outputs": []},
+        "replay": {"commands": [["{python}", "${PACE_REPLAY_ROOT}/claude_round26_dual_envelope/r60_deterministic_benchmark.py", "--output-dir", "${PACE_RESULT_ROOT}/r60_primary"]], "inputs": ["${PACE_REPLAY_ROOT}", "${PACE_LABEL_FIX_ROOT}"], "outputs": ["${PACE_RESULT_ROOT}/r60_primary"]}
+      }
+    },
+    {
+      "id": "primary_ndu",
+      "claim_ids": ["C02"],
+      "suites": ["main"],
+      "title": "Active NDU at Top-3 across three PACE seeds",
+      "classification": "frozen-cache-reevaluation",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["panel_protocol"],
+      "verification": {"status": "published-result-verification", "checks": ["primary_values"], "files": [{"path": "artifacts/published/primary/pace_training_seed_summary.csv", "sha256": "56ae40aa6d35d4734c4fa53bb9aca1522a3d2e0cdb7317288b7668fea1617908"}]},
+      "modes": {
+        "verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/primary/pace_training_seed_summary.csv"], "outputs": []},
+        "replay": {"commands": [["{python}", "${PACE_REPLAY_ROOT}/claude_round26_dual_envelope/r60_deterministic_benchmark.py", "--output-dir", "${PACE_RESULT_ROOT}/r60_primary"]], "inputs": ["${PACE_REPLAY_ROOT}", "${PACE_LABEL_FIX_ROOT}"], "outputs": ["${PACE_RESULT_ROOT}/r60_primary"]}
+      },
+      "unavailable_modes": {"full": "The paper freezes upstream score exports; their complete raw-data producer chain is not provenance-closed in the release."}
+    },
+    {
+      "id": "breadth_stability",
+      "claim_ids": ["C03"],
+      "suites": ["main"],
+      "title": "Per-family breadth and seed stability",
+      "classification": "frozen-cache-reevaluation",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["primary_ndu"],
+      "verification": {"status": "published-result-verification", "checks": ["primary_values"], "files": [{"path": "artifacts/published/primary/per_family_ndu.csv", "sha256": "8e9f3342fa91dd0cd37f5cf95338107cd06fefb554c9edff22af6d205b0e601b"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/primary/per_family_ndu.csv"], "outputs": []}},
+      "unavailable_modes": {"replay": "Run primary_ndu replay; r60 emits breadth outputs in the same atomic evaluation.", "full": "See primary_ndu full-mode limitation."}
+    },
+    {
+      "id": "top1_lofo",
+      "claim_ids": ["C04"],
+      "suites": ["main"],
+      "title": "Top-1 sensitivity and leave-one-family-out ranking",
+      "classification": "frozen-cache-reevaluation",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r78_ndu_topk_sensitivity.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["panel_protocol"],
+      "verification": {"status": "published-result-verification", "checks": ["topk_scope"], "files": [{"path": "artifacts/published/topk/macro_ndu_topk.csv", "sha256": "f60eb62b300a48aea88ffc04840d88f47194f0bd87962ee21b184ce215ad926e"}, {"path": "artifacts/published/primary/leave_one_family_out.csv", "sha256": "1bb159ec67cbe748ee622e3e220972c5680e6d148b791c2c5d7c7fc0edbb992d"}]},
+      "modes": {
+        "verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/topk/macro_ndu_topk.csv", "artifacts/published/primary/leave_one_family_out.csv"], "outputs": []},
+        "replay": {"commands": [["{python}", "${PACE_REPLAY_ROOT}/claude_round26_dual_envelope/r78_ndu_topk_sensitivity.py", "--ks", "1", "--output-dir", "${PACE_RESULT_ROOT}/r78_top1"]], "inputs": ["${PACE_REPLAY_ROOT}", "${PACE_LABEL_FIX_ROOT}"], "outputs": ["${PACE_RESULT_ROOT}/r78_top1"]}
+      }
+    },
+    {
+      "id": "metric_robustness",
+      "claim_ids": ["C05"],
+      "suites": ["main"],
+      "title": "Silence-inclusive NDU+ and event-diagnosed utility",
+      "classification": "frozen-cache-reevaluation",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r74_metric_robustness.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r74_metric_robustness.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["panel_protocol"],
+      "verification": {"status": "published-result-verification", "checks": ["metric_scope"], "files": [{"path": "artifacts/published/metric_robustness.csv", "sha256": "f31748a64e752a8ac167e05ee2f9d101b179291e4a781c532b59e3f10afc681c"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/metric_robustness.csv"], "outputs": []}},
+      "unavailable_modes": {"replay": "r74 consumes the complete r60 frozen curve store; run primary_ndu replay in the upstream layout, then invoke r74 directly.", "full": "No raw-data training path is claimed."}
+    },
+    {
+      "id": "event_horizon",
+      "claim_ids": ["C06"],
+      "suites": ["main"],
+      "title": "Fixed-horizon HEDU+ robustness",
+      "classification": "frozen-cache-reevaluation",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r79_event_horizon_robustness.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r79_event_horizon_robustness.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["panel_protocol"],
+      "verification": {"status": "published-result-verification", "checks": ["horizon_scope"], "files": [{"path": "artifacts/published/event_horizon/macro_summary.csv", "sha256": "5fcce592ffb9d1e8c155ea751a07e80fc580d1fd8cbc3b15c002453b954cf1e7"}, {"path": "artifacts/published/event_horizon/by_family.csv", "sha256": "9a9d5b99329a48b283bdc411a373c71ae48f2a6aafcf4658e00f3061f9d24a09"}]},
+      "modes": {
+        "verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/event_horizon/macro_summary.csv", "artifacts/published/event_horizon/by_family.csv"], "outputs": []},
+        "replay": {"commands": [["{python}", "${PACE_REPLAY_ROOT}/claude_round26_dual_envelope/r79_event_horizon_robustness.py", "--out", "${PACE_RESULT_ROOT}/r79_event_horizon"]], "inputs": ["${PACE_REPLAY_ROOT}", "${PACE_LABEL_FIX_ROOT}"], "outputs": ["${PACE_RESULT_ROOT}/r79_event_horizon"]}
+      }
+    },
+    {
+      "id": "same_evidence_three_seed",
+      "claim_ids": ["C07"],
+      "suites": ["main"],
+      "title": "PACE versus GRU-64 and Linear QR on the same evidence",
+      "classification": "full-rerun-with-external-contexts",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r52_gru_quantile.py; experiments/producers/claude_round26_dual_envelope/r66_train_2branch.py --mode dual2 --drop local",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r80_same_input_fullpanel.py; experiments/producers/claude_round26_dual_envelope/r81_same_evidence_three_seed.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["panel_protocol"],
+      "verification": {"status": "published-result-verification", "checks": ["same_evidence_scope"], "files": [{"path": "artifacts/published/same_evidence_three_seed/macro_summary.csv", "sha256": "4c7618a8398290be3af16b80b89fb7ca54f09f406a2ad2e5949de93fad1f236c"}, {"path": "artifacts/published/same_evidence_three_seed/family_values.csv", "sha256": "484c249fc25648b424c535d769d2a19b5d0b79fff7348b1ceb56d93fa26ecd2b"}, {"path": "artifacts/published/same_evidence_three_seed/three_seed_summary.csv", "sha256": "6dd603ed1c11fbe98f6884028feb91213f20177159e5144a6ed07a00a57e3829"}]},
+      "modes": {
+        "verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/same_evidence_three_seed"], "outputs": []},
+        "replay": {"commands": [["{python}", "experiments/producers/claude_round26_dual_envelope/r81_same_evidence_three_seed.py", "--seed-dir", "42=artifacts/published/same_evidence_three_seed/seed_42_reference", "--seed-dir", "43=artifacts/published/same_evidence_three_seed/seed_43", "--seed-dir", "44=artifacts/published/same_evidence_three_seed/seed_44", "--reference-dir", "artifacts/published/same_evidence_three_seed/seed_42_reference", "--out", "${PACE_RESULT_ROOT}/r81_reaggregate"]], "inputs": ["artifacts/published/same_evidence_three_seed/seed_42_reference", "artifacts/published/same_evidence_three_seed/seed_43", "artifacts/published/same_evidence_three_seed/seed_44"], "outputs": ["${PACE_RESULT_ROOT}/r81_reaggregate"]},
+        "full": {"commands": [["{python}", "scripts/run_same_evidence_full.py", "--contexts", "${PACE_CONTEXT_ROOT}", "--timeline", "${PACE_TIMELINE_ROOT}", "--scores", "${PACE_SCORE_ROOT}", "--label-fix", "${PACE_LABEL_FIX_ROOT}", "--out", "${PACE_RESULT_ROOT}/same_evidence_full"]], "inputs": ["${PACE_CONTEXT_ROOT}", "${PACE_TIMELINE_ROOT}", "${PACE_LABEL_FIX_ROOT}"], "outputs": ["${PACE_RESULT_ROOT}/same_evidence_full"]}
+      }
+    },
+    {
+      "id": "subtractive_ablation",
+      "claim_ids": ["C09"],
+      "suites": ["main"],
+      "title": "Subtractive confidence, query, and multiscale ablations",
+      "classification": "full-rerun-with-external-contexts",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r70_subtractive_core.py; experiments/producers/claude_round26_dual_envelope/r71_train_subtractive.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r72_subtractive_decision.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["primary_ndu"],
+      "verification": {"status": "published-result-verification", "checks": ["ablation_scope"], "files": [{"path": "artifacts/published/ablations/no_gate/SUBTRACTIVE_DECISION.json", "sha256": "04b9c565276ecd79c5c49ffad94e90369b5389d1c37df7257eafa732f6925c15"}, {"path": "artifacts/published/ablations/no_query/SUBTRACTIVE_DECISION.json", "sha256": "24dd336923780dc6966146fe1603852bff0e28b9cc3b0f52846b9363fa1be6f6"}, {"path": "artifacts/published/ablations/pooled_history/SUBTRACTIVE_DECISION.json", "sha256": "c933e83879d567255d27bdf25da2d9469839211b320a761719d93d13441d173e"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/ablations"], "outputs": []}},
+      "unavailable_modes": {"replay": "r72 requires three complete variant score stores and the frozen incumbent macro CSV; see DATA.md.", "full": "Run r71 for every variant and seed before r72. This expensive chain is listed in EXPERIMENT_TO_CODE.md and is not launched by the unified runner."}
+    },
+    {
+      "id": "cpu_efficiency",
+      "claim_ids": ["C10"],
+      "suites": ["main"],
+      "title": "CPU efficiency and parameter count",
+      "classification": "published-result-verification",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r75_efficiency_scalability.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r75_efficiency_scalability.py",
+      "config": "artifacts/published/efficiency/environment.json",
+      "depends_on": [],
+      "verification": {"status": "published-result-verification-with-config-gap", "checks": ["efficiency_gap"], "files": [{"path": "artifacts/published/efficiency/scalability.csv", "sha256": "82af565663941a4332f93017325d778a3bc1c589a2eb3833ca00d3235008991a"}, {"path": "artifacts/published/efficiency/environment.json", "sha256": "d9aa5a81e2e0c7011477cbe5d2f5099d207ac3614dfdb6affc2608c7ae46c607"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/efficiency"], "outputs": []}},
+      "unavailable_modes": {"replay": "Latency is a fresh machine measurement, not a cache replay.", "full": "The preserved producer sets one Torch thread while the published environment records two; a rerun is noncanonical until reconciled."}
+    },
+
+    {
+      "id": "supp_protocol_audit",
+      "claim_ids": ["C01", "C11"],
+      "suites": ["supplement"],
+      "title": "Supplement protocol and denominator audit",
+      "classification": "published-result-verification",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": [],
+      "verification": {"status": "published-result-verification", "checks": ["context_scope"], "files": [{"path": "artifacts/manifests/context_manifest.json", "sha256": "21901e54bcdb6ab2ad3c50a4b3b62df91591cf5a7246c625176994b8d39a2b66"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/manifests/context_manifest.json"], "outputs": []}}
+    },
+    {
+      "id": "supp_primary_tables",
+      "claim_ids": ["C02", "C03"],
+      "suites": ["supplement"],
+      "title": "Supplement active-NDU family and seed tables",
+      "classification": "published-result-verification",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["supp_protocol_audit"],
+      "verification": {"status": "published-result-verification", "checks": ["primary_values"], "files": [{"path": "artifacts/published/primary/pace_training_seed_summary.csv", "sha256": "56ae40aa6d35d4734c4fa53bb9aca1522a3d2e0cdb7317288b7668fea1617908"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/primary"], "outputs": []}}
+    },
+    {
+      "id": "supp_top1_lofo",
+      "claim_ids": ["C04"],
+      "suites": ["supplement"],
+      "title": "Supplement exact-root and LOFO tables",
+      "classification": "published-result-verification",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r78_ndu_topk_sensitivity.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r60_deterministic_benchmark.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["supp_protocol_audit"],
+      "verification": {"status": "published-result-verification", "checks": ["topk_scope"], "files": [{"path": "artifacts/published/topk/macro_ndu_topk.csv", "sha256": "f60eb62b300a48aea88ffc04840d88f47194f0bd87962ee21b184ce215ad926e"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/topk"], "outputs": []}}
+    },
+    {
+      "id": "supp_metric_tables",
+      "claim_ids": ["C05"],
+      "suites": ["supplement"],
+      "title": "Supplement NDU+ and EDU+ tables",
+      "classification": "published-result-verification",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r74_metric_robustness.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r74_metric_robustness.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["supp_protocol_audit"],
+      "verification": {"status": "published-result-verification", "checks": ["metric_scope"], "files": [{"path": "artifacts/published/metric_robustness.csv", "sha256": "f31748a64e752a8ac167e05ee2f9d101b179291e4a781c532b59e3f10afc681c"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/metric_robustness.csv"], "outputs": []}}
+    },
+    {
+      "id": "supp_horizon_tables",
+      "claim_ids": ["C06", "C11"],
+      "suites": ["supplement"],
+      "title": "Supplement fixed-horizon tables and independent replay audit",
+      "classification": "published-result-verification",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r79_event_horizon_robustness.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r79_event_horizon_robustness.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["supp_protocol_audit"],
+      "verification": {"status": "published-result-verification", "checks": ["horizon_scope"], "files": [{"path": "artifacts/published/event_horizon/macro_summary.csv", "sha256": "5fcce592ffb9d1e8c155ea751a07e80fc580d1fd8cbc3b15c002453b954cf1e7"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/event_horizon"], "outputs": []}}
+    },
+    {
+      "id": "supp_same_evidence_active_plus",
+      "claim_ids": ["C07", "C08", "C11"],
+      "suites": ["supplement"],
+      "title": "Supplement same-evidence active NDU and NDU+ tables",
+      "classification": "published-result-verification",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r52_gru_quantile.py; experiments/producers/claude_round26_dual_envelope/r66_train_2branch.py --mode dual2 --drop local",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r80_same_input_fullpanel.py; experiments/producers/claude_round26_dual_envelope/r81_same_evidence_three_seed.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["supp_protocol_audit"],
+      "verification": {"status": "published-result-verification", "checks": ["same_evidence_scope"], "files": [{"path": "artifacts/published/same_evidence_three_seed/three_seed_summary.csv", "sha256": "6dd603ed1c11fbe98f6884028feb91213f20177159e5144a6ed07a00a57e3829"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/same_evidence_three_seed"], "outputs": []}}
+    },
+    {
+      "id": "supp_ablation_tables",
+      "claim_ids": ["C09"],
+      "suites": ["supplement"],
+      "title": "Supplement subtractive ablation tables",
+      "classification": "published-result-verification",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r70_subtractive_core.py; experiments/producers/claude_round26_dual_envelope/r71_train_subtractive.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r72_subtractive_decision.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["supp_primary_tables"],
+      "verification": {"status": "published-result-verification", "checks": ["ablation_scope"], "files": [{"path": "artifacts/published/ablations/no_gate/SUBTRACTIVE_DECISION.json", "sha256": "04b9c565276ecd79c5c49ffad94e90369b5389d1c37df7257eafa732f6925c15"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/ablations"], "outputs": []}}
+    },
+    {
+      "id": "supp_efficiency_table",
+      "claim_ids": ["C10"],
+      "suites": ["supplement"],
+      "title": "Supplement CPU overhead table",
+      "classification": "published-result-verification",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r75_efficiency_scalability.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r75_efficiency_scalability.py",
+      "config": "artifacts/published/efficiency/environment.json",
+      "depends_on": [],
+      "verification": {"status": "published-result-verification-with-config-gap", "checks": ["efficiency_gap"], "files": [{"path": "artifacts/published/efficiency/scalability.csv", "sha256": "82af565663941a4332f93017325d778a3bc1c589a2eb3833ca00d3235008991a"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/efficiency"], "outputs": []}}
+    },
+    {
+      "id": "supp_availability_audit",
+      "claim_ids": ["C11"],
+      "suites": ["supplement"],
+      "title": "Invalid-score availability and safe no-fire audit",
+      "classification": "published-result-verification",
+      "producer": "experiments/producers/claude_round26_dual_envelope/r80_same_input_fullpanel.py",
+      "evaluator": "experiments/producers/claude_round26_dual_envelope/r81_same_evidence_three_seed.py",
+      "config": "artifacts/manifests/context_manifest.json",
+      "depends_on": ["supp_same_evidence_active_plus"],
+      "verification": {"status": "published-result-verification", "checks": ["availability_scope"], "files": [{"path": "artifacts/published/same_evidence_three_seed/seed_42_reference/RUN.json", "sha256": "cc986e240809b75e9d62108fedbfba763b25dba72942490b702869625662a4e2"}, {"path": "artifacts/published/same_evidence_three_seed/seed_43/RUN.json", "sha256": "32b1c7342c8d1289aa7ded7e16b32ab87dc6760040420e837578c2e78730e801"}, {"path": "artifacts/published/same_evidence_three_seed/seed_44/RUN.json", "sha256": "1dfde1290e2ad48d89d100c200b8839016f1a3f3f76e1943ae8bafaa321bc6b9"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["artifacts/published/same_evidence_three_seed"], "outputs": []}}
+    },
+    {
+      "id": "supp_alignment_audit",
+      "claim_ids": ["C12"],
+      "suites": ["supplement"],
+      "title": "GAIA and MSDS alignment claims",
+      "classification": "published-result-verification",
+      "producer": "not bundled: raw alignment audit artifact was not located in the paper ZIP",
+      "evaluator": "paper/pace_sections/09_appendix_limitations.tex",
+      "config": "none",
+      "depends_on": [],
+      "verification": {"status": "provenance-only-known-gap", "checks": ["alignment_gap"], "files": [{"path": "paper/pace_sections/09_appendix_limitations.tex"}]},
+      "modes": {"verify": {"commands": [["{python}", "scripts/verify_published_results.py", "--experiment", "{experiment_id}", "--json"]], "inputs": ["paper/pace_sections/09_appendix_limitations.tex"], "outputs": []}},
+      "unavailable_modes": {"replay": "Raw alignment audit inputs/outputs are not bundled.", "full": "Raw alignment producer and artifacts are not provenance-closed."}
+    }
+  ]
+}

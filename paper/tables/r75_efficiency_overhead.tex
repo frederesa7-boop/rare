@@ -1,0 +1,16 @@
+\begin{table}[!t]
+\centering\scriptsize
+\caption{Incremental CPU gate microbenchmark.}
+\label{tab:efficiencyoverhead}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l r r rrr r}
+\toprule
+Method & Parameters & FP32 MB & 16 ch. & 64 ch. & 256 ch. & 256-ch. step/s \\
+\midrule
+\PACE{} & 97,987 & 0.374 & 2.225 & 4.455 & 13.548 & 73.8 \\
+GRU-64 & 17,089 & 0.065 & 0.432 & 0.637 & 1.079 & 926.8 \\
+Linear QR & 65 & 0.00025 & 0.181 & 0.261 & 0.597 & 1,673.7 \\
+\bottomrule
+\end{tabular}}
+\end{table}

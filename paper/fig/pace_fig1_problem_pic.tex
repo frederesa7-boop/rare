@@ -1,0 +1,57 @@
+\begin{tikzpicture}[
+  font=\normalsize,
+  >={Stealth[length=2.2mm]},
+  lane/.style={draw=black!55, fill=black!2, minimum height=8mm,
+               minimum width=68mm, anchor=west},
+  faultwin/.style={draw=black!55, fill=blue!10, minimum height=8mm, anchor=west},
+  lab/.style={anchor=east, align=right, text width=20mm, font=\small},
+  alarm/.style={-{Stealth[length=1.6mm]}, thick},
+  tag/.style={font=\footnotesize\itshape, anchor=west, text=black!60},
+]
+% ---- geometry
+\def\W{68}          % lane width (mm)
+\def\H{8}           % lane height (mm)
+\def\fx{26}         % fault window start (mm from lane left)
+\def\fw{14}         % fault window width (mm)
+\def\rootx{29}      % instant of best root localisability (mm)
+
+% ============ (a) Context-conditioned RCA (audited workflows) ============
+\node[lab] at (-2,0) {(a) Context-aware\\RCA};
+\node[lane] (a) at (0,0) {};
+\fill[blue!12] ([xshift=\fx mm]a.south west) rectangle ([xshift=\fx mm+\fw mm]a.north west);
+\draw[black!55] ([xshift=\fx mm]a.south west) rectangle ([xshift=\fx mm+\fw mm]a.north west);
+\node[tag] at ($(a.west)+(\fx mm,3mm)$) {identified incident context};
+\draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, blue!55!black]
+   ($(a.south west)+(\fx mm,-1.5mm)$) -- ($(a.south west)+(\fx mm+\fw mm,-1.5mm)$)
+   node[midway, below, font=\footnotesize, text=blue!55!black]{localise within context};
+\node[tag, text=black!50] at ($(a.east)+(1mm,0)$) {trigger supplied externally};
+
+% ============ (b) Naive AD gate (two failure modes) ============
+\node[lab] at (-2,-1.35) {(b) Naive AD\\gate};
+\node[lane] (b) at (0,-1.35) {};
+\fill[blue!8] ([xshift=\fx mm]b.south west) rectangle ([xshift=\fx mm+\fw mm]b.north west);
+% flooding alarms across the whole lane (many red ticks)
+\foreach \i in {2,7,11,16,20,24,32,37,43,48,53,58,63}{
+  \draw[alarm, red!70!black] ($(b.south west)+(\i mm,0)$) -- ++(0,\H mm);
+}
+\node[tag, text=red!60!black] at ($(b.east)+(1mm,1mm)$) {flood};
+\node[tag, text=black!50] at ($(b.east)+(1mm,-1mm)$) {or miss};
+
+% ============ (c) PACE (proposed) ============
+\node[lab] at (-2,-2.7) {(c) \textbf{PACE}\\(ours)};
+\node[lane] (c) at (0,-2.7) {};
+\fill[blue!8] ([xshift=\fx mm]c.south west) rectangle ([xshift=\fx mm+\fw mm]c.north west);
+\draw[black!45, dashed] ([xshift=\fx mm]c.south west) rectangle ([xshift=\fx mm+\fw mm]c.north west);
+% one alarm, early, inside the window, root-correct
+\draw[alarm, teal!55!black] ($(c.south west)+(\rootx mm,0)$) -- ++(0,\H mm)
+   node[above, font=\footnotesize, text=teal!45!black, yshift=-0.3mm]{\checkmark};
+\node[tag, text=teal!45!black, text width=24mm] at ($(c.east)+(1mm,0)$)
+   {one timely, root-correct alarm; bounded normal firing};
+
+% ---- shared time axis
+\draw[->, black!60] (0,-3.55) -- (\W mm,-3.55) node[right, font=\small]{time $t$};
+% marker: peak anomaly salience vs peak localisability (the mismatch)
+\draw[black!40, densely dotted] ($(a.north west)+(\rootx mm,1mm)$) -- ($(c.south west)+(\rootx mm,-0.8mm)$);
+\node[tag, anchor=south, text width=30mm, align=center] at ($(a.north west)+(\rootx mm,1.5mm)$)
+   {root is localisable early};
+\end{tikzpicture}

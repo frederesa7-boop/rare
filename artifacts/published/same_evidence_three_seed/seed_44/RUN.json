@@ -1,0 +1,35 @@
+{
+  "alarm_prices": [
+    0.2,
+    0.5,
+    1.0
+  ],
+  "control_seed": 44,
+  "experiment": "M5 nine-family same-evidence comparison",
+  "families": [
+    "SWaT",
+    "Eadro",
+    "GAIA",
+    "RCAEval",
+    "DejaVu",
+    "PetShop",
+    "Nezha",
+    "WADI",
+    "LEMMA"
+  ],
+  "invalid_score_handling": "safe no-fire with denominators retained",
+  "manifest_aggregate_sha256": "f065ba0c325dbcb184d371c9976699c775bf0bcdaab99330790d2be29f40fda0",
+  "methods": [
+    "PACE",
+    "GRU-64",
+    "Linear QR"
+  ],
+  "n_invalid_scores": 34,
+  "n_streams": 2012,
+  "pace_seed": 44,
+  "result_sha256": {
+    "by_family.csv": "26b1c38e5542bb7f9ae85562f2de5b994db48c6004b33c21519ddfaa7da06cd4",
+    "family_curves.csv": "e4957e0f58a35949be018e4263853fee09e736800db3e8c94c618e9c0a8a7ce9",
+    "macro_summary.csv": "fd4ad6cc4ad47cce429d3489eca900ea89b0685c8c4bf9bd3273819f99def727"
+  }
+}

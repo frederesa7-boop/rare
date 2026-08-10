@@ -1,0 +1,22 @@
+\begin{table*}[!t]
+\centering
+\caption{Benchmark families and fixed-ranker evidence interfaces.}
+\label{tab:benchmark_summary}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{l l l X l}
+\toprule
+Family & System setting & Monitored entities & Evidence supplied to the gate & Source \\
+\midrule
+SWaT & Industrial water treatment & Sensors/actuators & AERCA-style residuals & \cite{goh2016swat,han2025aerca} \\
+WADI & Water distribution & Sensors/actuators & $n$-sigma deviations & \cite{ahmed2017wadi} \\
+Eadro & Microservices & Services/metrics/traces & CrGSTA residuals & \cite{eadro} \\
+GAIA & AIOps service telemetry & KPI channels & FEDformer residuals & \cite{gaia,zhou2022fedformer} \\
+RCAEval & Microservice benchmark & Services/KPIs & BARO evidence & \cite{rcaeval,baro} \\
+DejaVu & Recurring service failures & Failure units/KPIs & GVAR innovations & \cite{dejavu,marcinkevics2021gvar} \\
+PetShop & Service performance & Services/metrics & CausalRCA residuals & \cite{hardt2024petshop,xin2023causalrca} \\
+Nezha & Multimodal microservices & Services/modalities & iTransformer residuals & \cite{nezha,liu2024itransformer} \\
+LEMMA-RCA & Multidomain microservices & Services/metrics & BARO evidence & \cite{zheng2024lemmarca,baro} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
