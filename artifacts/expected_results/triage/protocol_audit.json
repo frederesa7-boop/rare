@@ -1,0 +1,12 @@
+{
+  "heldout_label_leakage": false,
+  "future_leakage": false,
+  "family_specific_posthoc_alpha_selection": false,
+  "unfair_baseline_tuning": false,
+  "alpha_grid_changed": false,
+  "lambda_changed": false,
+  "ndu_definition_changed": false,
+  "aggregation_order_changed": false,
+  "chronological_protocol": "ineligible: case-packaged replay units lack a common untouched chronological suffix",
+  "evidence": "selection uses only the eight non-held-out family curves; held-out rows are read only after alpha is frozen"
+}

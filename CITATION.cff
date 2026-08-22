@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the accompanying manuscript."
-title: "PACE three-seed reproducibility package"
+title: "TRIAGE online RCA reproducibility package"
 type: software
-version: 1.1.0
-date-released: 2026-08-11
+version: 2.0.0
+date-released: 2026-08-22
 license: Apache-2.0
 authors:
   - family-names: "Yuan"
@@ -14,7 +14,7 @@ authors:
     given-names: "Chuanwen"
 preferred-citation:
   type: article
-  title: "PACE: Past-Aware Calibrated Exposure for Online Root-Cause Analysis"
+  title: "TRIAGE: Reference-Agreement Gating for Non-Anticipating Exposure of Root-Cause Rankings"
   authors:
     - family-names: "Yuan"
       given-names: "Mingyu"

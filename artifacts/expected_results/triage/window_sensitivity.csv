@@ -1,0 +1,7 @@
+rolling_window,alarm_price,ndu_mean,ndu_sd,n_seeds,final_configuration,selection_use
+256,0.5,0.14061262421065024,0.0038579439473937697,3,False,sensitivity only; no reselection
+256,1.0,0.10328173306647191,0.007214801632664289,3,False,sensitivity only; no reselection
+512,0.5,0.1426241172347779,0.0037926978942168584,3,True,sensitivity only; no reselection
+512,1.0,0.10536713495556586,0.006737358849850823,3,True,sensitivity only; no reselection
+1024,0.5,0.1461185512824392,0.002916071716725632,3,False,sensitivity only; no reselection
+1024,1.0,0.10870236653526899,0.0057178908370324796,3,False,sensitivity only; no reselection

@@ -1,0 +1,159 @@
+{
+  "schema_version": "complete-exposure-cpu-v1",
+  "cpu_model": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+  "os": "Windows-10-10.0.26200-SP0",
+  "python_version": "3.11.15",
+  "pytorch_version": "2.8.0+cu129",
+  "numpy_version": "2.4.4",
+  "device": "cpu",
+  "deterministic_seed": 20260819,
+  "thread_count": 1,
+  "channel_counts": [
+    16,
+    64,
+    256
+  ],
+  "parameter_count": 102342,
+  "fp32_parameter_mb": 0.409368,
+  "warmup_steps": 128,
+  "fit_end": 512,
+  "calibration_end": 1024,
+  "calibration_model_steps": 512,
+  "timed_steps_per_repetition": 64,
+  "repetitions": 5,
+  "timer": "time.perf_counter_ns",
+  "aggregation": "median and 25th/75th percentiles of repetition-level ms/step",
+  "measurements": [
+    {
+      "channels": 16,
+      "ms_per_step_median": 1.780275,
+      "ms_per_step_q25": 1.7741203125,
+      "ms_per_step_q75": 1.8094296875,
+      "ms_per_step_iqr": 0.035309374999999976,
+      "steps_per_second": 561.7109716195531,
+      "repetitions": 5,
+      "timed_steps": 64
+    },
+    {
+      "channels": 64,
+      "ms_per_step_median": 3.7798734375,
+      "ms_per_step_q25": 3.7793578125,
+      "ms_per_step_q75": 3.7869390625,
+      "ms_per_step_iqr": 0.007581250000000317,
+      "steps_per_second": 264.55912255660013,
+      "repetitions": 5,
+      "timed_steps": 64
+    },
+    {
+      "channels": 256,
+      "ms_per_step_median": 12.0838,
+      "ms_per_step_q25": 11.9772796875,
+      "ms_per_step_q75": 12.1172328125,
+      "ms_per_step_iqr": 0.1399531249999999,
+      "steps_per_second": 82.75542461808371,
+      "repetitions": 5,
+      "timed_steps": 64
+    }
+  ],
+  "torch_num_threads": 1,
+  "torch_num_interop_threads": 1,
+  "numerical_thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  },
+  "actual_thread_pools": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "filepath": "D:\\Local\\.local\\share\\mamba\\envs\\aerca_env\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-63c857e738469261263c764a36be9436.dll",
+      "version": "0.3.31.188.0",
+      "num_threads": 1
+    },
+    {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "prefix": "libiomp",
+      "filepath": "D:\\Local\\.local\\share\\mamba\\envs\\aerca_env\\Lib\\site-packages\\torch\\lib\\libiomp5md.dll",
+      "version": null,
+      "num_threads": 1
+    },
+    {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "prefix": "libiomp",
+      "filepath": "D:\\Local\\.local\\share\\mamba\\envs\\aerca_env\\Lib\\site-packages\\torch\\lib\\libiompstubs5md.dll",
+      "version": null,
+      "num_threads": 1
+    }
+  ],
+  "audited_module_origins": {
+    "pace": {
+      "path": "E:\\superpowers-worktrees\\PACE\\PACE-v2-exploration\\src\\pace\\__init__.py",
+      "sha256": "07f600cea7ec1c1239bdbcda5b1b0f8dfcce8efeff6fc1fee266e72f68a7199f"
+    },
+    "pace.features": {
+      "path": "E:\\superpowers-worktrees\\PACE\\PACE-v2-exploration\\src\\pace\\features.py",
+      "sha256": "5520d1ff238ea9dba78a1a2513b16494993f2829a32a0438641c69836f2e0f87"
+    },
+    "pace.gates": {
+      "path": "E:\\superpowers-worktrees\\PACE\\PACE-v2-exploration\\src\\pace\\gates.py",
+      "sha256": "c34a8e44bba34f5edb8b3bb37174a77411d0cce9a34ae7204acc5ee9eefd02ca"
+    },
+    "pace.memory": {
+      "path": "E:\\superpowers-worktrees\\PACE\\PACE-v2-exploration\\src\\pace\\memory.py",
+      "sha256": "5de4dda5bc2efb96b3c3eec06662ef4a476575c94cb6014d0fdbb3529b510933"
+    },
+    "pace.model": {
+      "path": "E:\\superpowers-worktrees\\PACE\\PACE-v2-exploration\\src\\pace\\model.py",
+      "sha256": "eac66f79d5dec17628466a1aa4b914a9aae17e3df5286b2725b4aecb91cb4781"
+    },
+    "pace_v2": {
+      "path": "E:\\superpowers-worktrees\\PACE\\PACE-v2-exploration\\src\\pace_v2\\__init__.py",
+      "sha256": "030ed918538fa1f6b70212e06333967cc41a33a74705cb7a505b342f5e55ef9e"
+    },
+    "pace_v2.model": {
+      "path": "E:\\superpowers-worktrees\\PACE\\PACE-v2-exploration\\src\\pace_v2\\model.py",
+      "sha256": "6143aaf1922dfde88d1b5b5d00ab307e03baaabaa0354523ba2aabca76b30f69"
+    },
+    "pace_v2.stability_quantile": {
+      "path": "E:\\superpowers-worktrees\\PACE\\PACE-v2-exploration\\src\\pace_v2\\stability_quantile.py",
+      "sha256": "4a3cac0ceee7f12c0599ec395f3ef2c3c481cd509d62f929a27a4840d8e64448"
+    }
+  },
+  "cache_refresh_stride": 64,
+  "memory_layout": "paper",
+  "memory_token_rows": 8,
+  "history_bearing_memory_rows": 7,
+  "historical_threshold_finite": true,
+  "historical_can_fire": true,
+  "historical_fire_count_by_channel": {
+    "16": 4,
+    "64": 4,
+    "256": 4
+  },
+  "all_model_tensors_cpu": true,
+  "scope": "shared evidence through 2-of-3 action",
+  "exclusions": "upstream RCA/ranker; disk I/O; training; evaluation-label loading",
+  "architecture": {
+    "robust_preprocessing": "fit-segment median/IQR scaling and finite clipping",
+    "recent_query": "64 steps in 8-step patches",
+    "memory": "paper layout with one history-free compatibility row and seven history-bearing past-only multiscale rows",
+    "anchor": "past-only trailing 1024-step median/IQR restoration",
+    "historical": "audited PACEV2Envelope MQ non-crossing q90/q95/q99 heads",
+    "stability_weights": "chronological calibration-only inverse instability; frozen pre-test",
+    "shared_reduction": "mean of top-quarter channel excess/evidence",
+    "global_reference": "fixed calibration-only finite-score threshold",
+    "local_reference": "512 finite-score rolling threshold; update after action",
+    "agreement": "2-of-3 reference agreement"
+  },
+  "causality": "current sample excluded from its own query, memory, anchor, and Local threshold",
+  "execution_semantics": {
+    "calibration": "512 chronological indices are feature-built causally and model-scored in one vectorized batch; batching changes execution only, not per-index inputs",
+    "timed_replay": "one chronological stream step per forward; cached paper-layout anchor/memory features refresh every 64 steps"
+  },
+  "label_loader_policy": "evaluation-label imports rejected by fail-closed import hook",
+  "audited_repository": "E:\\superpowers-worktrees\\PACE\\PACE-v2-exploration"
+}

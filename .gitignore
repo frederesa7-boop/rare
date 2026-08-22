@@ -28,6 +28,9 @@ events.out.tfevents.*
 *.tar.gz
 *.tar.zst
 *.zip
+*.tex
+*.bib
+*.pdf
 
 paper/**/*.aux
 paper/**/*.blg
@@ -38,4 +41,3 @@ paper/**/*.out
 paper/**/*.synctex.gz
 paper/main.pdf
 paper/supplement.pdf
-!paper/fig/*.pdf

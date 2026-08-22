@@ -23,6 +23,32 @@ class RunnerError(RuntimeError):
 
 def load_manifest() -> dict[str, Any]:
     payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    triage_manifest = MANIFEST.with_name("triage_experiments.json")
+    if triage_manifest.is_file():
+        triage = json.loads(triage_manifest.read_text(encoding="utf-8"))
+        for row in triage.get("experiments", []):
+            stage = row["stage"]
+            payload.setdefault("experiments", []).append(
+                {
+                    "id": row["id"],
+                    "claim_ids": ["TRIAGE"],
+                    "suites": [stage],
+                    "title": row["id"].replace("triage_", "TRIAGE ").replace("_", " "),
+                    "classification": "triage-expected-result-verification",
+                    "producer": row["command"],
+                    "evaluator": row["command"],
+                    "config": row["artifact"],
+                    "depends_on": [],
+                    "verification": {"status": "triage-expected-result-verification", "checks": ["artifact_exists"], "files": [{"path": row["artifact"]}]},
+                    "modes": {
+                        "verify": {
+                            "commands": [["{python}", "scripts/verify_triage_release.py", "--experiment", row["id"]]],
+                            "inputs": [row["artifact"], "artifacts/expected_results/triage/headline_metrics.json"],
+                            "outputs": [],
+                        }
+                    },
+                }
+            )
     experiments = payload.get("experiments", [])
     ids = [row.get("id") for row in experiments]
     if not experiments or len(ids) != len(set(ids)) or any(not value for value in ids):

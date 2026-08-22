@@ -17,7 +17,7 @@ TEXT_SUFFIXES = {
     ".cff", ".csv", ".json", ".md", ".py", ".tex", ".toml", ".txt", ".yaml", ".yml"
 }
 FORBIDDEN_SUFFIXES = {
-    ".ckpt", ".npy", ".npz", ".onnx", ".pt", ".pth", ".safetensors", ".tar", ".zst", ".zip"
+    ".aux", ".bib", ".ckpt", ".log", ".npy", ".npz", ".onnx", ".out", ".pdf", ".pt", ".pth", ".safetensors", ".tar", ".tex", ".zst", ".zip"
 }
 FORBIDDEN_DIRS = {".git", ".pytest_cache", "__pycache__", "vendor"}
 RUNTIME_EXCLUDED_DIRS = {
@@ -188,6 +188,33 @@ def manifest_path_closure() -> dict[str, Any]:
     return {"missing": sorted(set(missing)), "checked_paths": len(checked)}
 
 
+def triage_manifest_closure() -> dict[str, Any]:
+    """Check every TRIAGE registry artifact and its SHA-256 manifest closure."""
+
+    registry_path = ROOT / "configs/triage_experiments.json"
+    manifest_path = ROOT / "artifacts/expected_results/triage/manifest.json"
+    if not registry_path.is_file() or not manifest_path.is_file():
+        return {"missing": ["configs/triage_experiments.json or triage manifest"], "checked_paths": 0}
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    missing: list[str] = []
+    checked: set[str] = set()
+    for row in registry.get("experiments", []):
+        path = row["artifact"]
+        checked.add(path)
+        if not (ROOT / path).is_file():
+            missing.append(f"{row['id']}:artifact:{path}")
+    for item in manifest.get("files", []):
+        path = item["path"]
+        checked.add(path)
+        full = ROOT / path
+        if not full.is_file():
+            missing.append(f"manifest:{path}")
+        elif item.get("sha256") and sha256(full) != item["sha256"]:
+            missing.append(f"manifest_hash:{path}")
+    return {"missing": sorted(set(missing)), "checked_paths": len(checked)}
+
+
 def github_hygiene() -> dict[str, Any]:
     forbidden_files: list[str] = []
     large_files: list[dict[str, object]] = []
@@ -247,6 +274,7 @@ def main() -> int:
         "paper_dependency_closure": paper_dependency_closure(),
         "claim_coverage": claim_coverage(),
         "manifest_path_closure": manifest_path_closure(),
+        "triage_manifest_closure": triage_manifest_closure(),
         "github_hygiene": github_hygiene(),
         "scientific_references": scientific_references(),
     }
@@ -257,6 +285,8 @@ def main() -> int:
         failures.append("claim_coverage")
     if checks["manifest_path_closure"]["missing"]:
         failures.append("manifest_path_closure")
+    if checks["triage_manifest_closure"]["missing"]:
+        failures.append("triage_manifest_closure")
     if any(checks["github_hygiene"][key] for key in ("forbidden_files", "large_files", "private_paths")):
         failures.append("github_hygiene")
     if not all(checks["scientific_references"].values()):

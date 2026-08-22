@@ -1,4 +1,9 @@
-# Paper experiment to code map
+# Legacy PACE experiment-to-code map
+
+The latest TRIAGE/TNSM experiment-to-artifact contract is maintained separately
+in `configs/triage_experiments.json` and `docs/EXPERIMENT_MATRIX.md`; the table
+below is retained for backward-compatible verification of the inherited PACE
+producer chain.
 
 The current manuscript is the claim authority; its source files are not distributed in this code repository. `configs/experiments.json` is the machine-readable version of this table.
 

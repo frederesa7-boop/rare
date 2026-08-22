@@ -1,6 +1,12 @@
-# PACE three-seed reproducibility package
+# TRIAGE online RCA reproducibility package
 
-This repository accompanies the manuscript **PACE: Past-Aware Calibrated Exposure for Online Root-Cause Analysis** by Mingyu Yuan, Ji Li, and Chuanwen Li (corresponding author). Its experiment inventory is locked to the latest three-seed study: seeds 42/43/44, nine equal-weight families, 2,012 admitted replay units, 24 alarm levels, and 41 alarm prices.
+This repository accompanies the latest TRIAGE study, **Temporal Reference
+Integration through Agreement for Gated Exposure**. TRIAGE keeps the upstream
+RCA ranking fixed and exposes it only when Historical, Global, and Local
+references reach fixed 2-of-3 agreement. The locked panel uses seeds 42/43/44,
+nine equal-weight families, 2,012 admitted replay units, and 24 alpha levels.
+The paper's LaTeX/PDF files are intentionally not part of this code-only
+repository.
 
 The default command selects **main-paper experiments only** and performs compact published-result verification. It does not start training:
 
@@ -25,14 +31,17 @@ The runner distinguishes three capabilities:
 - `replay`: reevaluation from frozen score/timeline stores that are intentionally external.
 - `full`: raw-context training where the producer chain is actually known. This is currently exposed for the r52/r66/r80/r81 same-evidence chain only.
 
-`auto` always chooses `verify`. Explicit `replay` or `full` requests fail before execution when an input or environment variable is absent; no experiment is silently skipped.
+`auto` always chooses `verify`. Explicit `replay` or `full` requests fail before
+execution when an input or environment variable is absent; no experiment is
+silently skipped. The complete TRIAGE main/supplement mapping is in
+[`docs/EXPERIMENT_MATRIX.md`](docs/EXPERIMENT_MATRIX.md).
 
 Start with [QUICKSTART.md](QUICKSTART.md). Data placement and rights are in [DATA.md](DATA.md); scientific limits are in [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md); every paper claim is traced in [EXPERIMENT_TO_CODE.md](EXPERIMENT_TO_CODE.md).
 
 ## What is included
 
-- Reusable PACE/RCA implementation modules and the actual r52/r60/r66/r70-r81 producer/evaluator scripts with their audited import closure.
-- Compact frozen CSV/JSON evidence for primary NDU, Top-1 sensitivity, NDU+/EDU+, HEDU+, same-evidence controls, ablations, and CPU measurements.
+- Reusable TRIAGE/PACE/RCA implementation modules and the r52/r60/r66/r70-r81 producer/evaluator scripts with their audited import closure.
+- Compact frozen CSV/JSON evidence for the full main-paper and supplement inventory: lambda matrices, exact-root NDU, NDU+/EDU+, HEDU+, LOFO fixed points, reference controls, aggregation/window sensitivity, paired inference, ablations, and CPU measurements.
 - Public, repository-relative provenance, SHA-256 inventories, tests, and release-hygiene checks.
 
 ## What is not included
@@ -41,6 +50,9 @@ Manuscript source files, raw datasets, 2,012-context stores, timelines, NPZ scor
 
 ## Important interpretation boundary
 
-The same-evidence rows labelled `PACE` use score stores inferred from `r66_train_2branch.py --mode dual2 --drop local`. This is the memory-expert variant; its NPZ metadata does not record the drop flag. The mapping is supported by directory names and producer code, but is not self-proving inside each score file. This package preserves that fact rather than relabelling the published values.
+The same-evidence rows labelled `TRIAGE` use the frozen reference-agreement
+action interface and the score stores declared by the producer manifests. Any
+mapping that is provenance-inferred rather than self-recorded remains stated in
+`docs/KNOWN_LIMITATIONS.md` rather than silently relabelled.
 
 The initial assembly workspace was not a Git repository. This public repository maintains the subsequent version history of the code-only reproducibility package.

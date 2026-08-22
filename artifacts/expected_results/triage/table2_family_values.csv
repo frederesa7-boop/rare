@@ -1,0 +1,101 @@
+panel,family,method,ndu
+detection-oriented,SWaT,New Method,0.044424178321977065
+detection-oriented,SWaT,TranAD,0.05363781349999999
+detection-oriented,SWaT,Domain-BOCPD,0.06539760449999998
+detection-oriented,SWaT,MTGFlow,-0.09728040900000001
+detection-oriented,SWaT,D3R,-0.09581069500000003
+detection-oriented,WADI,New Method,0.22122435303349766
+detection-oriented,WADI,TranAD,0.17830975400000001
+detection-oriented,WADI,Domain-BOCPD,-0.0854464405
+detection-oriented,WADI,MTGFlow,0.02430593200000003
+detection-oriented,WADI,D3R,0.020005384999999987
+detection-oriented,Eadro,New Method,0.210596355487908
+detection-oriented,Eadro,TranAD,-0.07476851899999998
+detection-oriented,Eadro,Domain-BOCPD,-0.07453703699999997
+detection-oriented,Eadro,MTGFlow,-0.07453703699999997
+detection-oriented,Eadro,D3R,-0.07453703699999997
+detection-oriented,GAIA,New Method,0.15547629820208114
+detection-oriented,GAIA,TranAD,0.10707703899999998
+detection-oriented,GAIA,Domain-BOCPD,0.15143321450000002
+detection-oriented,GAIA,MTGFlow,0.13083245
+detection-oriented,GAIA,D3R,0.105271579
+detection-oriented,RCAEval,New Method,0.30685929924482347
+detection-oriented,RCAEval,TranAD,0.362466477
+detection-oriented,RCAEval,Domain-BOCPD,0.351994884
+detection-oriented,RCAEval,MTGFlow,0.3210604305
+detection-oriented,RCAEval,D3R,0.34428659250000004
+detection-oriented,DejaVu,New Method,0.0291557432020484
+detection-oriented,DejaVu,TranAD,-0.2015249665
+detection-oriented,DejaVu,Domain-BOCPD,-0.32896140749999997
+detection-oriented,DejaVu,MTGFlow,-0.299928362
+detection-oriented,DejaVu,D3R,-0.2965271
+detection-oriented,PetShop,New Method,0.10939680957128618
+detection-oriented,PetShop,TranAD,0.029611166999999994
+detection-oriented,PetShop,Domain-BOCPD,0.087437687
+detection-oriented,PetShop,MTGFlow,-0.06141575299999999
+detection-oriented,PetShop,D3R,0.060319043
+detection-oriented,Nezha,New Method,0.2064830508474579
+detection-oriented,Nezha,TranAD,-0.006305084500000002
+detection-oriented,Nezha,Domain-BOCPD,0.07733898300000001
+detection-oriented,Nezha,MTGFlow,-0.095
+detection-oriented,Nezha,D3R,-0.087881356
+detection-oriented,LEMMA-RCA,New Method,9.672019211579506e-07
+detection-oriented,LEMMA-RCA,TranAD,-0.047657121
+detection-oriented,LEMMA-RCA,Domain-BOCPD,-0.0702416675
+detection-oriented,LEMMA-RCA,MTGFlow,-0.2310665375
+detection-oriented,LEMMA-RCA,D3R,-0.227379832
+detection-oriented,Macro,New Method,0.1426241172347779
+detection-oriented,Macro,TranAD,0.04453850661111111
+detection-oriented,Macro,Domain-BOCPD,0.019379535611111116
+detection-oriented,Macro,MTGFlow,-0.04255880955555555
+detection-oriented,Macro,D3R,-0.028028157833333327
+gate-oriented,SWaT,New Method,0.044424178321977065
+gate-oriented,SWaT,ACI,0.0008002702727547823
+gate-oriented,SWaT,CUSUM,0.0005890017688982493
+gate-oriented,SWaT,Split-conformal,0.06888350715867035
+gate-oriented,SWaT,SPRT,0.06837924242802364
+gate-oriented,WADI,New Method,0.22122435303349766
+gate-oriented,WADI,ACI,0.023176548556310333
+gate-oriented,WADI,CUSUM,-0.03218482155345165
+gate-oriented,WADI,Split-conformal,0.21095064305592406
+gate-oriented,WADI,SPRT,0.21087896727619404
+gate-oriented,Eadro,New Method,0.210596355487908
+gate-oriented,Eadro,ACI,0.012256363098258019
+gate-oriented,Eadro,CUSUM,0.2888127853881279
+gate-oriented,Eadro,Split-conformal,0.14960944106206656
+gate-oriented,Eadro,SPRT,0.10994260527650938
+gate-oriented,GAIA,New Method,0.15547629820208114
+gate-oriented,GAIA,ACI,0.05852672758171664
+gate-oriented,GAIA,CUSUM,0.0009833665969863487
+gate-oriented,GAIA,Split-conformal,-0.006457878125758723
+gate-oriented,GAIA,SPRT,-0.0008428368588602198
+gate-oriented,RCAEval,New Method,0.30685929924482347
+gate-oriented,RCAEval,ACI,0.052045355144231746
+gate-oriented,RCAEval,CUSUM,0.2472525155194999
+gate-oriented,RCAEval,Split-conformal,0.30384854362729685
+gate-oriented,RCAEval,SPRT,0.30295788713187044
+gate-oriented,DejaVu,New Method,0.0291557432020484
+gate-oriented,DejaVu,ACI,0.0018435251798560664
+gate-oriented,DejaVu,CUSUM,0.0163859590293867
+gate-oriented,DejaVu,Split-conformal,0.0
+gate-oriented,DejaVu,SPRT,-0.00761009836198865
+gate-oriented,PetShop,New Method,0.10939680957128618
+gate-oriented,PetShop,ACI,0.07969425058158854
+gate-oriented,PetShop,CUSUM,0.10047357926221337
+gate-oriented,PetShop,Split-conformal,0.07379528082419406
+gate-oriented,PetShop,SPRT,0.0719757394483217
+gate-oriented,Nezha,New Method,0.2064830508474579
+gate-oriented,Nezha,ACI,0.1621214689265538
+gate-oriented,Nezha,CUSUM,0.18784745762711885
+gate-oriented,Nezha,Split-conformal,0.15108192090395497
+gate-oriented,Nezha,SPRT,0.11852542372881351
+gate-oriented,LEMMA-RCA,New Method,9.672019211579506e-07
+gate-oriented,LEMMA-RCA,ACI,-0.0006562669690496833
+gate-oriented,LEMMA-RCA,CUSUM,0.0
+gate-oriented,LEMMA-RCA,Split-conformal,0.03828136917708767
+gate-oriented,LEMMA-RCA,SPRT,0.02666503668885813
+gate-oriented,Macro,New Method,0.1426241172347779
+gate-oriented,Macro,ACI,0.04331202693024669
+gate-oriented,Macro,CUSUM,0.09001776040430884
+gate-oriented,Macro,Split-conformal,0.1099992030759373
+gate-oriented,Macro,SPRT,0.10009688519530467
