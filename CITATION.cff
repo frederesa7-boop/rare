@@ -1,25 +1,31 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the accompanying manuscript."
-title: "TRIAGE online RCA reproducibility package"
+title: "TRIAGE: Temporal Reference Integration for Agreement-Gated Exposure"
 type: software
 version: 2.0.0
 date-released: 2026-08-22
 license: Apache-2.0
+repository-code: "https://github.com/frederesa7-boop/triage"
 authors:
   - family-names: "Yuan"
     given-names: "Mingyu"
   - family-names: "Li"
     given-names: "Ji"
+  - family-names: "Jin"
+    given-names: "Lan"
   - family-names: "Li"
     given-names: "Chuanwen"
 preferred-citation:
   type: article
-  title: "TRIAGE: Reference-Agreement Gating for Non-Anticipating Exposure of Root-Cause Rankings"
+  title: "TRIAGE: Temporal Reference Integration for Agreement-Gated Non-Anticipating RCA Exposure"
   authors:
     - family-names: "Yuan"
       given-names: "Mingyu"
     - family-names: "Li"
       given-names: "Ji"
+    - family-names: "Jin"
+      given-names: "Lan"
     - family-names: "Li"
       given-names: "Chuanwen"
   journal: "IEEE Transactions on Network and Service Management"
+  notes: "Manuscript submitted for review; no publication metadata has been assigned."

@@ -1,12 +1,25 @@
-# TRIAGE online RCA reproducibility package
+# TRIAGE
 
-This repository accompanies the latest TRIAGE study, **Temporal Reference
-Integration through Agreement for Gated Exposure**. TRIAGE keeps the upstream
-RCA ranking fixed and exposes it only when Historical, Global, and Local
-references reach fixed 2-of-3 agreement. The locked panel uses seeds 42/43/44,
-nine equal-weight families, 2,012 admitted replay units, and 24 alpha levels.
-The paper's LaTeX/PDF files are intentionally not part of this code-only
-repository.
+**Temporal Reference Integration for Agreement-Gated Exposure**
+
+Reproducibility package for:
+
+**“TRIAGE: Temporal Reference Integration for Agreement-Gated
+Non-Anticipating RCA Exposure”**
+
+Authors: Mingyu Yuan, Ji Li, Lan Jin, and Chuanwen Li
+
+Repository: https://github.com/frederesa7-boop/triage
+
+```bash
+git clone https://github.com/frederesa7-boop/triage.git
+```
+
+TRIAGE keeps the upstream RCA ranking fixed and exposes it only when
+Historical, Global, and Local references reach fixed 2-of-3 agreement. The
+locked panel uses seeds 42/43/44, nine equal-weight families, 2,012 admitted
+replay units, and 24 alpha levels. The paper's LaTeX/PDF files are intentionally
+not part of this code-only repository.
 
 The default command selects **main-paper experiments only** and performs compact published-result verification. It does not start training:
 
@@ -40,7 +53,9 @@ Start with [QUICKSTART.md](QUICKSTART.md). Data placement and rights are in [DAT
 
 ## What is included
 
-- Reusable TRIAGE/PACE/RCA implementation modules and the r52/r60/r66/r70-r81 producer/evaluator scripts with their audited import closure.
+- Reusable TRIAGE/RCA implementation modules, including the legacy-compatible
+  `src/pace/` package path, and the r52/r60/r66/r70-r81 producer/evaluator
+  scripts with their audited import closure.
 - Compact frozen CSV/JSON evidence for the full main-paper and supplement inventory: lambda matrices, exact-root NDU, NDU+/EDU+, HEDU+, LOFO fixed points, reference controls, aggregation/window sensitivity, paired inference, ablations, and CPU measurements.
 - Public, repository-relative provenance, SHA-256 inventories, tests, and release-hygiene checks.
 
@@ -56,3 +71,18 @@ mapping that is provenance-inferred rather than self-recorded remains stated in
 `docs/KNOWN_LIMITATIONS.md` rather than silently relabelled.
 
 The initial assembly workspace was not a Git repository. This public repository maintains the subsequent version history of the code-only reproducibility package.
+
+## Citation
+
+Mingyu Yuan, Ji Li, Lan Jin, and Chuanwen Li, “TRIAGE: Temporal Reference
+Integration for Agreement-Gated Non-Anticipating RCA Exposure,” manuscript
+submitted to *IEEE Transactions on Network and Service Management*, 2026.
+
+```bibtex
+@misc{yuan2026triage,
+  title  = {TRIAGE: Temporal Reference Integration for Agreement-Gated Non-Anticipating RCA Exposure},
+  author = {Yuan, Mingyu and Li, Ji and Jin, Lan and Li, Chuanwen},
+  note   = {Manuscript submitted to IEEE Transactions on Network and Service Management},
+  year   = {2026}
+}
+```

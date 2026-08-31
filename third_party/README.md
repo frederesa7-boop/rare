@@ -6,7 +6,7 @@ must not be represented as upstream implementations.
 
 `versions.lock.json` pins the source snapshots used to establish the published
 lineage. `fetch.py` can create detached local checkouts for lawful users. It
-does not download benchmark data, pretrained weights, or frozen PACE artifacts.
+does not download benchmark data, pretrained weights, or frozen TRIAGE artifacts.
 
 The original AERCA (MIT), TranAD (BSD-3-Clause), MTGFlow (MIT), and PetShop
 code/data licence and NOTICE texts are retained under `licenses/`. Their source

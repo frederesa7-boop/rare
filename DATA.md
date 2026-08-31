@@ -10,7 +10,7 @@ No raw dataset, NPZ replay store, model, or restricted archive is committed here
 | `PACE_REPLAY_ROOT` | External mirror of `experiments/producers/` containing the original round-relative replay layout | r60/r78/r79 frozen replay |
 | `PACE_CONTEXT_ROOT` | Directory containing context NPZ files named by `context_manifest.json` | r52/r66 full same-evidence training |
 | `PACE_TIMELINE_ROOT` | Directory containing `<stream_id>.npz` timeline files | r80 evaluation |
-| `PACE_SCORE_ROOT` | Writable root for generated PACE/control score exports | full same-evidence training |
+| `PACE_SCORE_ROOT` | Writable root for generated TRIAGE/control score exports (legacy environment-variable name) | full same-evidence training |
 | `PACE_LABEL_FIX_ROOT` | Directory containing the five frozen label/evaluation-mask files below | r60/r78/r79/r80 |
 | `PACE_RESULT_ROOT` | Writable output root | replay/full modes |
 
@@ -37,7 +37,7 @@ The original code treated the two masks as optional. The public full-chain wrapp
 
 Published verification needs no external data.
 
-Frozen replay needs roughly 240 MB of curated timelines, three PACE score stores, three control score stores, baseline calibration stores, and the five label-fix files. Preserve the original round-relative layout under `PACE_REPLAY_ROOT`; `--dry-run` reports each selected command and target output. No public download URL is asserted because the only existing archives are marked restricted and rights-review-required.
+Frozen replay needs roughly 240 MB of curated timelines, three TRIAGE score stores retained under legacy-compatible names, three control score stores, baseline calibration stores, and the five label-fix files. Preserve the original round-relative layout under `PACE_REPLAY_ROOT`; `--dry-run` reports each selected command and target output. No public download URL is asserted because the only existing archives are marked restricted and rights-review-required.
 
 The same-evidence full chain uses the standard layout above and can be inspected without training:
 
