@@ -1,6 +1,6 @@
 {
   "schema_version": "triage-expected-results-v1",
-  "source": "TRIAGE_TNSM_submission_ready_source.zip plus audited evidence ledgers",
+  "source": "Audited TRIAGE evidence ledgers and compact result artifacts",
   "seeds": [
     42,
     43,
@@ -18,43 +18,43 @@
       "path": "artifacts/expected_results/triage/table2_family_values.csv",
       "stage": "main",
       "role": "lambda=0.5 family matrix",
-      "sha256": "7857aa89c6d82c104faef24aa197e0d4a516fa30343bf32752c604bab946e79c",
-      "bytes": 5150
+      "sha256": "6178a235260e7bd2d3e6eef3560b709eb9019eef1a8ffdc465075a00591f03da",
+      "bytes": 5049
     },
     {
       "path": "artifacts/expected_results/triage/table_a_detection_baselines.csv",
       "stage": "main",
       "role": "detection baseline audit",
-      "sha256": "b219078fea55b756f727f5635016b7de317f543e02cb91444bf9436509d8b22e",
-      "bytes": 590
+      "sha256": "c9db5d9ae3871be8ea2bf1f92f41f08427d23e429b8788301cf5318b7d07f5bb",
+      "bytes": 584
     },
     {
       "path": "artifacts/expected_results/triage/table_b_gate_baselines.csv",
       "stage": "main",
       "role": "gate baseline audit",
-      "sha256": "ea1e3682ee0053ed29c5259022d6a5a3bc8908043538951794838d25c9513177",
-      "bytes": 585
+      "sha256": "0d2443736013d8102132c722213d2b8cbff98f470985f15e7b5c99244f0fa641",
+      "bytes": 579
     },
     {
       "path": "artifacts/expected_results/triage/table_A_LOFO_fixed_alpha_NDU.csv",
       "stage": "main",
       "role": "LOFO fixed point",
-      "sha256": "8375ff04fd2f67bb1cf578a9516579d2f440f5c0e9196303a7dd3330b89054b8",
-      "bytes": 1236
+      "sha256": "013b16634fd298186f1d357ea7c7d1e18235e1bed8aab693416052898fb867ec",
+      "bytes": 1226
     },
     {
       "path": "artifacts/expected_results/triage/secondary_outcomes_macro.csv",
       "stage": "main",
       "role": "secondary outcome headline",
-      "sha256": "7122772f864e72c9b7a95e3cdda8f1909f52b803952f18f20ff4011b9d3588e2",
-      "bytes": 786
+      "sha256": "752d33599d7fd7e0c9dc1720c0efcbac66a513038a3dd2cae85de57be6109430",
+      "bytes": 773
     },
     {
       "path": "artifacts/expected_results/triage/secondary_outcomes_full.csv",
       "stage": "supplement",
       "role": "all baseline secondary outcomes",
-      "sha256": "66e89d82425081767b68665753d80530fca094014823a2baf2ceaa3d870844e3",
-      "bytes": 34467
+      "sha256": "85041139f22ab31828e424a3fc876936cf3e5231378904ff4c5686aa53dce756",
+      "bytes": 34358
     },
     {
       "path": "artifacts/expected_results/triage/table_lambda1.csv",
@@ -67,22 +67,22 @@
       "path": "artifacts/expected_results/triage/leave_one_family_out.csv",
       "stage": "supplement",
       "role": "panel robustness",
-      "sha256": "3c2d548ad3f8fe88e9af600f52923b142e31c6d3629da38f51717eef7db23b29",
-      "bytes": 1636
+      "sha256": "63fd015534cf12d9271fb0301d04563c223f42ed80844ba54cb79986bb59fe3d",
+      "bytes": 1617
     },
     {
       "path": "artifacts/expected_results/triage/aggregation_sensitivity.csv",
       "stage": "supplement",
       "role": "aggregation sensitivity",
-      "sha256": "89a5d6859a97be396f0ba81752be4f92ff776645b0879d53988a2ec8f5ea4380",
-      "bytes": 908
+      "sha256": "b4c478eca61e48961d42ce82147725348e3433ce9eeb934e3974ed3bb2493aa7",
+      "bytes": 901
     },
     {
       "path": "artifacts/expected_results/triage/macro_pareto_points.csv",
       "stage": "supplement",
       "role": "Pareto operating points",
-      "sha256": "ed35d6a64b7f31be5dd252cf8e00e0d474496c6061dd8f27227efd1ea365b2c9",
-      "bytes": 20326
+      "sha256": "566b611e89138d7523a1c0ea315c1ebd41a38ee98bb7159c963bd7cd9cf6f7f0",
+      "bytes": 19965
     },
     {
       "path": "artifacts/expected_results/triage/reference_controls.csv",
@@ -95,36 +95,36 @@
       "path": "artifacts/expected_results/triage/branch_disagreement.csv",
       "stage": "supplement",
       "role": "pairwise disagreement",
-      "sha256": "1045d9d58caedac037f44d551667f5f9fbe9efe81c672ce4abde1fa603d34345",
-      "bytes": 8701
+      "sha256": "f9c6c3d320b61832cf533eaf2a8bc6ec5e6140be68629bbc3c0b13674f0d96f3",
+      "bytes": 8538
     },
     {
       "path": "artifacts/expected_results/triage/component_ablation.csv",
       "stage": "supplement",
       "role": "subtractive ablations",
-      "sha256": "c407623cf3e14ec89628a76a0515d4ad0d6342d79109484a47527db7be9c5718",
-      "bytes": 2952
+      "sha256": "65125ab35fe071d24e2006a214c5da2268d464e3d301120653cbf8dc480513b0",
+      "bytes": 2933
     },
     {
       "path": "artifacts/expected_results/triage/component_ablation_family.csv",
       "stage": "supplement",
       "role": "ablation family detail",
-      "sha256": "28ef67c6c44469c4086754166ea079ecc37fa6dba53fe43db02d2f641c5b4c47",
-      "bytes": 41400
+      "sha256": "347af331f216f93074111bc273f86fd5f1bf9f02a36e7f6fb91bd0255c473360",
+      "bytes": 41021
     },
     {
       "path": "artifacts/expected_results/triage/window_sensitivity.csv",
       "stage": "supplement",
       "role": "Local window sensitivity",
-      "sha256": "b9ccf85b482ec091f771e6014ff09e6ece7e52707f531828dc9ca17d2abe1f8a",
-      "bytes": 633
+      "sha256": "2a82de2b3463fb791198a2753987473b29aaab94977f9c53aa5a34ac1ef9f18d",
+      "bytes": 626
     },
     {
       "path": "artifacts/expected_results/triage/paired_statistics.csv",
       "stage": "supplement",
       "role": "paired inference",
-      "sha256": "b13259ad8afbb4e8eb013b8cea53edfd55f94fd622a63f72f27a205bac0641c9",
-      "bytes": 2932
+      "sha256": "0c75aa0e4995cb756327a8bff38f6807ed51e6d04b383924983b98e5ba10cbda",
+      "bytes": 2915
     },
     {
       "path": "artifacts/expected_results/triage/final_loss_cells.csv",
@@ -144,22 +144,22 @@
       "path": "artifacts/expected_results/triage/complete_path_cpu.csv",
       "stage": "supplement",
       "role": "CPU cost",
-      "sha256": "d7cdfb78d2e7a7b929526e55a50697b01bdbcba34848f90e37657745f676682b",
-      "bytes": 1099
+      "sha256": "9db2cd09df2b595fb7f62b6d376d493de06fb46c846a29e3fb5fefa8aa23c560",
+      "bytes": 1095
     },
     {
       "path": "artifacts/expected_results/triage/complete_path_cpu_environment.json",
       "stage": "supplement",
       "role": "cost environment",
-      "sha256": "f290bd78fd6d022b328ac2e5e2e765b58844be25b812fd4b46e66431a3835e2d",
-      "bytes": 6406
+      "sha256": "d2f341a09a309c7e2ed7fb045b109ce97bad6529a15dde63ea8499b68cc034f0",
+      "bytes": 6247
     },
     {
       "path": "artifacts/expected_results/triage/protocol_audit.json",
       "stage": "supplement",
       "role": "causal protocol audit",
-      "sha256": "ecad5ca31b60f322dd15876cfac1431e45fe80aaeba835a0183adf0461ca6470",
-      "bytes": 532
+      "sha256": "3e12ff41d30663ae49898cc52a2af5446e234150594c4a84ed02cc12c96e90e4",
+      "bytes": 521
     },
     {
       "path": "artifacts/expected_results/triage/input_inventory.csv",
@@ -172,8 +172,8 @@
       "path": "artifacts/expected_results/triage/table_B_alpha_stability.csv",
       "stage": "supplement",
       "role": "fixed alpha stability",
-      "sha256": "1fab631c956976fa9be2152eb941c3be527393b9092f7dc5219a35f80f336144",
-      "bytes": 983
+      "sha256": "6455aea5803ea66cc922d8890e98dae8ea064ec7c84d9bc10d25da26bdbf06ac",
+      "bytes": 964
     }
   ]
 }

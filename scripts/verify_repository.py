@@ -246,14 +246,14 @@ def github_hygiene() -> dict[str, Any]:
 def scientific_references() -> dict[str, Any]:
     base = ROOT / "artifacts/published/same_evidence_three_seed"
     seed_42_expected = {
-        "by_family.csv": "71c6f9d74a7dcf4b46a2d3683d466aacbf64003040d2a28b835cb80dfc93c784",
-        "macro_summary.csv": "343e6e38908777df9e30b76f4390d93c93b85ebe333fa6ece3102c8d06b48c10",
-        "family_curves.csv": "caa9ffab37e2d64b91411b815ded0c58e04028cc7c2cfd095c0db63707307a73",
+        "by_family.csv": "8992f9a7c73dbbe966c22140e05124d1df8e7f842d732c5193e0be999c4f6327",
+        "macro_summary.csv": "066c4a683a43edd22afcf6136981b75a2e96fb801960726efc04d03b4d088479",
+        "family_curves.csv": "4d1f4df1bb93524fa0133dcb57d0a847afcb9bb1ddcb18e6c499484ac5acd21a",
     }
     aggregate_expected = {
-        "macro_summary.csv": "4c7618a8398290be3af16b80b89fb7ca54f09f406a2ad2e5949de93fad1f236c",
-        "family_values.csv": "484c249fc25648b424c535d769d2a19b5d0b79fff7348b1ceb56d93fa26ecd2b",
-        "three_seed_summary.csv": "6dd603ed1c11fbe98f6884028feb91213f20177159e5144a6ed07a00a57e3829",
+        "macro_summary.csv": "d8e88b941616c8553060e517e26c0c2f4353fc5031bff0af3cb903e244f2697d",
+        "family_values.csv": "32e5eea724617cd07e38e2d47eed540c6aa7e55fe5a194333977f9625b7f2ca2",
+        "three_seed_summary.csv": "251eda6ed95dd01fb87c4c5dba0f22df6c9c9a7518fccc140c5c4c721701a3f7",
     }
     seed_42_exact = all(
         sha256(base / "seed_42_reference" / name) == expected

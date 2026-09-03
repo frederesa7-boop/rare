@@ -1,6 +1,6 @@
 # Legacy compatibility experiment-to-code map
 
-The latest TRIAGE/TNSM experiment-to-artifact contract is maintained separately
+The latest TRIAGE experiment-to-artifact contract is maintained separately
 in `configs/triage_experiments.json` and `docs/EXPERIMENT_MATRIX.md`; the table
 below is retained for backward-compatible verification of the inherited
 producer chain. Its immutable paths and method labels continue to use `PACE`

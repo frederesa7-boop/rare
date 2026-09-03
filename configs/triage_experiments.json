@@ -1,6 +1,6 @@
 {
   "schema_version": "triage-experiment-contract-v1",
-  "framework": "TRIAGE: Temporal Reference Integration for Agreement-Gated Exposure",
+  "framework": "TRIAGE: Reliability-Aware Exposure of Online Root-Cause Rankings",
   "families": ["SWaT", "WADI", "Eadro", "GAIA", "RCAEval", "DejaVu", "PetShop", "Nezha", "LEMMA-RCA"],
   "seeds": [42, 43, 44],
   "alpha_count": 24,

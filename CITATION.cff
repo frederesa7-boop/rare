@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the accompanying manuscript."
-title: "TRIAGE: Temporal Reference Integration for Agreement-Gated Exposure"
+title: "TRIAGE: Reliability-Aware Exposure of Online Root-Cause Rankings"
 type: software
 version: 2.0.0
 date-released: 2026-08-22
@@ -17,7 +17,7 @@ authors:
     given-names: "Chuanwen"
 preferred-citation:
   type: article
-  title: "TRIAGE: Temporal Reference Integration for Agreement-Gated Non-Anticipating RCA Exposure"
+  title: "TRIAGE: Reliability-Aware Exposure of Online Root-Cause Rankings via Temporal Reference Agreement"
   authors:
     - family-names: "Yuan"
       given-names: "Mingyu"
@@ -27,5 +27,5 @@ preferred-citation:
       given-names: "Lan"
     - family-names: "Li"
       given-names: "Chuanwen"
-  journal: "IEEE Transactions on Network and Service Management"
+  journal: "Information and Software Technology"
   notes: "Manuscript submitted for review; no publication metadata has been assigned."

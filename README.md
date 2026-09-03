@@ -1,11 +1,11 @@
 # TRIAGE
 
-**Temporal Reference Integration for Agreement-Gated Exposure**
+**Reliability-Aware Exposure of Online Root-Cause Rankings**
 
 Reproducibility package for:
 
-**“TRIAGE: Temporal Reference Integration for Agreement-Gated
-Non-Anticipating RCA Exposure”**
+**“TRIAGE: Reliability-Aware Exposure of Online Root-Cause Rankings via
+Temporal Reference Agreement”**
 
 Authors: Mingyu Yuan, Ji Li, Lan Jin, and Chuanwen Li
 
@@ -74,15 +74,15 @@ The initial assembly workspace was not a Git repository. This public repository 
 
 ## Citation
 
-Mingyu Yuan, Ji Li, Lan Jin, and Chuanwen Li, “TRIAGE: Temporal Reference
-Integration for Agreement-Gated Non-Anticipating RCA Exposure,” manuscript
-submitted to *IEEE Transactions on Network and Service Management*, 2026.
+Mingyu Yuan, Ji Li, Lan Jin, and Chuanwen Li, “TRIAGE: Reliability-Aware
+Exposure of Online Root-Cause Rankings via Temporal Reference Agreement,”
+manuscript prepared for *Information and Software Technology*, 2026.
 
 ```bibtex
 @misc{yuan2026triage,
-  title  = {TRIAGE: Temporal Reference Integration for Agreement-Gated Non-Anticipating RCA Exposure},
+  title  = {TRIAGE: Reliability-Aware Exposure of Online Root-Cause Rankings via Temporal Reference Agreement},
   author = {Yuan, Mingyu and Li, Ji and Jin, Lan and Li, Chuanwen},
-  note   = {Manuscript submitted to IEEE Transactions on Network and Service Management},
+  note   = {Manuscript prepared for Information and Software Technology},
   year   = {2026}
 }
 ```

@@ -99,7 +99,7 @@ def horizon_scope() -> dict:
         raise ValueError("event-horizon scope mismatch")
     if record.get("horizons") != [5, 10, 20]:
         raise ValueError("event-horizon H values mismatch")
-    if record["result_sha256"].get("macro_summary.csv") != "5fcce592ffb9d1e8c155ea751a07e80fc580d1fd8cbc3b15c002453b954cf1e7":
+    if record["result_sha256"].get("macro_summary.csv") != "357f80a8f2c40f00d58009f2783c5405f9c28364e4f6fcfd8035e3a0f57f0401":
         raise ValueError("event-horizon macro provenance mismatch")
     return {"streams": 2012, "horizons": [5, 10, 20], "invalid_scores": record["n_invalid_pace_scores"]}
 
@@ -107,9 +107,9 @@ def horizon_scope() -> dict:
 def same_evidence_scope() -> dict:
     base = ROOT / "artifacts/published/same_evidence_three_seed"
     expected = {
-        42: ("71c6f9d74a7dcf4b46a2d3683d466aacbf64003040d2a28b835cb80dfc93c784", "343e6e38908777df9e30b76f4390d93c93b85ebe333fa6ece3102c8d06b48c10", "caa9ffab37e2d64b91411b815ded0c58e04028cc7c2cfd095c0db63707307a73"),
-        43: ("1e4153c110d1fe93c2d0eb23913db59051bd363758c499b22deb7688aba6d173", "019477e7e2db3294756c7c9e6e1c8ffa5f433bb1a150612ffebf29c54b02615a", "2bd6bc6b01751acfea82cb55975b199d3d59234cfd2cabb76ab1a633cb1140bd"),
-        44: ("26b1c38e5542bb7f9ae85562f2de5b994db48c6004b33c21519ddfaa7da06cd4", "fd4ad6cc4ad47cce429d3489eca900ea89b0685c8c4bf9bd3273819f99def727", "e4957e0f58a35949be018e4263853fee09e736800db3e8c94c618e9c0a8a7ce9"),
+        42: ("8992f9a7c73dbbe966c22140e05124d1df8e7f842d732c5193e0be999c4f6327", "066c4a683a43edd22afcf6136981b75a2e96fb801960726efc04d03b4d088479", "4d1f4df1bb93524fa0133dcb57d0a847afcb9bb1ddcb18e6c499484ac5acd21a"),
+        43: ("e7db3d397bb6bb80d049a4c7cb5de209b156092a6e88742eefdd062c9f820781", "ad2aa02918b9b600d3a2be1488c4801a698e2568cfe063e6db2c43e7a27e602c", "e669b8ef61614cc20079f830e56efa2833962f289f8aad09b83b4396c5f653bb"),
+        44: ("cc971cfa39e272d05435526e254130ecedd163776b286e556205b5643ff8a72b", "22aed6c240914f7ebcfe0d0b5cbd0c83300ee7435ccdeaa6f61bc5e8334039be", "8895e33d012ac4624f451fadbefe2dfba84071a211420db44089f3ea040988e0"),
     }
     names = {42: "seed_42_reference", 43: "seed_43", 44: "seed_44"}
     invalid = {}
