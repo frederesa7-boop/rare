@@ -1,26 +1,31 @@
-# TRIAGE experiment matrix
+# RARE included experiment registry
 
-The authoritative machine-readable registry is
-[`configs/triage_experiments.json`](../configs/triage_experiments.json). Every
-formal result in the latest main paper or supplement maps to one registry node,
-one lightweight expected artifact, and one verification command.
+The machine-readable registry inherited from the audited snapshot is
+[`configs/triage_experiments.json`](../configs/triage_experiments.json).
+It maps the included compact evidence to verification nodes. It is not proof
+that every result in a later manuscript revision has a public generation chain.
 
-| Stage | Coverage |
+| Stage | Included registry coverage |
 |---|---|
-| `main` | lambda=0.5 primary active NDU, lambda=1 headline, exact-root NDU@1, NDU+/EDU+, HEDU+ horizons, LOFO fixed operating point, reference controls, same-evidence controls |
-| `supplement` | full lambda=1 matrices, all-baseline secondary outcomes, paired inference, aggregation/Pareto, leave-one-family-out, reference disagreement, window sensitivity, calibration/configuration/backbone audits, loss/failure diagnostics, ablations, CPU cost |
-| `all` | dependency-ordered union of the two stages; shared expected files are checked once per command invocation |
+| `main` | Primary active NDU, exact-root and secondary-outcome summaries, event horizons, LOFO fixed operating point, reference controls, same-evidence evidence |
+| `supplement` | Lambda=1 matrices, all-baseline secondary outcomes, paired inference, aggregation/Pareto, leave-one-family-out, reference disagreement, window sensitivity, calibration/backbone audits, loss/failure diagnostics, ablations, CPU cost |
+| `all` | Dependency-ordered union, including inherited compatibility nodes |
 
-Formal operating settings are seeds 42/43/44, nine families, 24 alpha levels,
-and alarm prices 0.2/0.5/1.0. Actions are frozen before labels are joined;
-the Local buffer and all historical references are past-only.
+The registry retains its original seeds, family names, operating grids,
+method labels and paths. No configuration, result or verification logic was
+changed by this documentation update.
 
-The compact artifacts are verification evidence, not a replacement for raw
-data. `verify` is deterministic and offline. `replay` and `full` require
-external, rights-cleared context/timeline/score stores and fail closed when
-those inputs are absent.
+`verify` uses public compact evidence; `replay` and `full` require external
+rights-cleared contexts/timelines/scores/labels and are not complete public
+raw replay. See [REPRODUCTION.md](REPRODUCTION.md) for exact commands and
+the distinction between node checks and full manifest comparison.
 
-The inherited `PACE` registry nodes remain available for backward-compatible
-verification of the previous code-only release. Nodes whose IDs start with
-`triage_` and the files under `artifacts/expected_results/triage/` are the
-authoritative mappings for the latest TRIAGE paper.
+The inherited `PACE` nodes, `triage_` IDs and
+`artifacts/expected_results/triage/` paths are compatibility identifiers.
+They have deliberately not been renamed.
+
+The six-family software-service classification and Supplementary Table S1
+audit materials are supplied separately in
+[analysis_package/](../analysis_package/README.md). They are not new nodes in
+the unchanged registry; verify their original manifests as described there.
+The registry is not an all-paper LaTeX table/figure build system.

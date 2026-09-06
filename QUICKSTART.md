@@ -1,5 +1,11 @@
 # Quick start
 
+For the current RARE documentation, start with
+[the reproduction guide](docs/REPRODUCTION.md). The audited experimental
+snapshot remains `19d43f0850b3e9b33a45216d2f9c7de98e7c6409`; public verification
+does not imply exact raw-to-result replay. Run the standalone full manifest
+check described in that guide in addition to individual suite checks.
+
 Use an existing Python 3.11 environment when it already satisfies the dependencies. The runner checks `PACE_PYTHON`, the current interpreter, and mamba environments named `aerca_env`; duplicate mamba roots are probed by executable path.
 
 ```bash

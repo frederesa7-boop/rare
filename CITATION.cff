@@ -1,11 +1,24 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the accompanying manuscript."
-title: "TRIAGE: Reliability-Aware Exposure of Online Root-Cause Rankings"
+message: "If you use this software, please cite the accompanying manuscript and identify the exact software commit used."
+title: "RARE: Reliability-aware ranking exposure for online root-cause analysis via temporal reference agreement"
 type: software
 version: 2.0.0
-date-released: 2026-08-22
 license: Apache-2.0
-repository-code: "https://github.com/frederesa7-boop/triage"
+repository-code: "https://github.com/frederesa7-boop/rare"
+abstract: >-
+  Code, configurations, compact result CSV/JSON artifacts and verification
+  scripts for inspection, verification and supported re-aggregation.
+  The manuscript-audited experimental snapshot is
+  19d43f0850b3e9b33a45216d2f9c7de98e7c6409.
+  Raw data must be obtained from original providers; the public package does
+  not include all intermediate materials needed for exact end-to-end replay.
+  The inherited software version field is retained; this documentation update
+  does not announce a new release.
+keywords:
+  - online root-cause analysis
+  - ranking exposure
+  - temporal reference agreement
+  - reproducibility package
 authors:
   - family-names: "Yuan"
     given-names: "Mingyu"
@@ -16,8 +29,8 @@ authors:
   - family-names: "Li"
     given-names: "Chuanwen"
 preferred-citation:
-  type: article
-  title: "TRIAGE: Reliability-Aware Exposure of Online Root-Cause Rankings via Temporal Reference Agreement"
+  type: unpublished
+  title: "RARE: Reliability-aware ranking exposure for online root-cause analysis via temporal reference agreement"
   authors:
     - family-names: "Yuan"
       given-names: "Mingyu"
@@ -27,5 +40,4 @@ preferred-citation:
       given-names: "Lan"
     - family-names: "Li"
       given-names: "Chuanwen"
-  journal: "Information and Software Technology"
-  notes: "Manuscript submitted for review; no publication metadata has been assigned."
+  notes: "Manuscript prepared for Information and Software Technology; no acceptance, publication metadata or DOI is asserted."
