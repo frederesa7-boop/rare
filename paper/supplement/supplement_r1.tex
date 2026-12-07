@@ -1,0 +1,784 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[hmargin=13mm,vmargin=12.5mm,headsep=4mm,footskip=6mm]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,tabularx,float,graphicx,xcolor,fancyhdr,lastpage,needspace}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,citecolor=blue!60!black,hypertexnames=false]{hyperref}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{6.5pt plus 2pt minus 1pt}{2.2pt plus 1pt}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{4.5pt plus 1pt minus 1pt}{1.4pt plus 0.5pt}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.8pt}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\abovecaptionskip}{2.2pt}
+\setlength{\belowcaptionskip}{2.2pt}
+\setlength{\textfloatsep}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\floatsep}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{5pt plus 1.5pt minus 1.5pt}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.82}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+\raggedbottom
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\footnotesize\textit{Supplementary Material --- RARE: Reliability-Aware Ranking Exposure for Online RCA}}
+\fancyfoot[L]{\footnotesize Yuan et al.}
+\fancyfoot[R]{\footnotesize Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+{\large\bfseries Supplementary Material for ``RARE: Reliability-aware ranking exposure for online root-cause analysis via temporal reference agreement''}\\[3pt]
+{\small Mingyu Yuan, Ji Li, Lan Jin, and Chuanwen Li$^*$ \quad|\quad \textit{School of Computer Science and Engineering, Northeastern University, Shenyang, 110169, China}} \quad|\quad {\footnotesize $^*$\texttt{lichuanwen@mail.neu.edu.cn}}
+\end{center}
+
+\vspace{1pt}
+\noindent\rule{\linewidth}{0.5pt}
+{\footnotesize\textbf{Contents.} Protocol specifications, 16 supporting tables (Tables~S1--S16), and one illustrative vote trace (Fig.~S1):
+\textbf{\S1} software subset manifest and detector/gate specifications;
+\textbf{\S2--\S5} paired inference, price sweeps, per-family/stratified LOFO, fixed-level reliability, and ten-rule ablation (Tables~S1--S6);
+\textbf{\S6} matched-FPR, RE1-OB calibration provenance, industrial transfer, and SWaT multi-exporter controls (Tables~S7--S10);
+\textbf{\S7} provenance, Fig.~S1, runtime, software transfer, training-budget comparison, deduplication, and companion step/event/Top-1 outcomes (Tables~S11--S16);
+\textbf{\S8} reproducibility locator for archived secondary CSVs.}\par
+\noindent\rule{\linewidth}{0.5pt}
+
+\section{Protocol Specifications and Domain Scope}
+{\small
+\subsection{Software-service subset classification and provenance manifest}
+\label{sec:s1_1}
+
+To assess direct relevance to software and cloud-service operations without post-hoc benchmark cherry-picking, the domain-focused secondary analysis restricts the nine-family panel to the six software-service families: \textbf{RCAEval, Nezha, PetShop, Eadro, DejaVu, and GAIA}. Membership was determined strictly from primary benchmark documentation and locked prior to subset aggregation under classification manifest {\footnotesize\texttt{2026-09-03-v1}} (SHA-256: {\footnotesize\texttt{66926f7aede1b465\allowbreak 8d198e97a5e228d9\allowbreak c100ed12ab8ddce8\allowbreak 224fa08a1d3e1bc8}}).
+
+SWaT and WADI are industrial-control testbeds. LEMMA-RCA combines IT and OT telemetry. The full nine-family panel remains primary. Tables~S3--S4 retain levels selected on the other eight families and average the six software targets. Table~S13 additionally selects levels using only the other five software families. The six targets, 24 candidate levels, and trained policies remain fixed across both source choices.
+
+\subsection{Detector, gate-control, and operating-grid specifications}
+\label{sec:s1_2}
+
+\textbf{Operating grid.} All eleven policies use 24 nominal levels: $\alpha_i = 0.002(0.30/0.002)^{i/23}$ for $i=0,\ldots,23$, rounded to ten decimal places, finely sampling low nominal levels without separate endpoint optimization.
+
+\textbf{Detection-oriented baselines (multivariate telemetry $\to$ Fire/Hold).} Each detector reads raw multivariate telemetry directly, exports one scalar anomaly score per available step, and shares its action sequence across all ranker views on the same physical recording (displaying that view's unchanged upstream Top-3 ranking on Fire):
+\begin{itemize}
+  \setlength{\itemsep}{0.8pt}\setlength{\parskip}{0pt}\setlength{\topsep}{1.5pt}
+  \item \textbf{TranAD}: Mean squared error across channels at the last step using decoder~2; window length 16, up to 30 epochs with validation early stopping ($\mathrm{patience}=5$, checkpointing from epoch~2 so decoder~2 carries weight $1-1/e\ge 0.5$), AdamW ($\mathrm{lr}=10^{-4}$, weight decay $10^{-5}$, no gradient clipping), min-max inner scaling to $[0,1]$, up to 20,000 FIT rows (validation cap 5,000).
+  \item \textbf{Domain-BOCPD}: $z_t + \max(0, -\log p_t)(1 + c_t/h)$, where $z_t$ is the mean of the three largest robust absolute deviations, $p_t$ is the Student-$t$ predictive density, $c_t$ is the change-point posterior, hazard $h = 1/120$, and maximum run length 96.
+  \item \textbf{MTGFlow}: Negative log-likelihood of the current causal window; window length 8, up to 30 epochs with validation early stopping ($\mathrm{patience}=5$), hidden width 32 ({\footnotesize\texttt{n\_blocks=1}}, {\footnotesize\texttt{n\_hidden=1}}, MAF, {\footnotesize\texttt{batch\_norm=False}}, dropout 0), Adam ($\mathrm{lr}=10^{-3}$, weight decay $5\times 10^{-4}$, value-clipped gradients at $1.0$), z-score inner scaling, up to 5,000 FIT rows (validation cap 1,000).
+  \item \textbf{D3R}: Mean squared error of the last diffusion-reconstructed observation across channels; window length 8, up to 30 epochs with validation early stopping ($\mathrm{patience}=5$), {\footnotesize\texttt{model\_dim=32}}, {\footnotesize\texttt{ff\_dim=64}}, {\footnotesize\texttt{atten\_dim=16}}, 80 diffusion steps ($d=4, t=40$, dropout 0), Adam ($\mathrm{lr}=10^{-3}$, weight decay $10^{-4}$, norm-clipped gradients at $1.0$), z-score inner scaling, up to 5,000 FIT rows (validation cap 1,000).
+\end{itemize}
+Neural detectors use seed~1, shuffled batches of 32 and the newest $\min(512,\lfloor N_{\rm FIT}/5\rfloor)$ FIT rows for validation. Non-RCAEval panels fit median fill and z-score scaling on FIT. All 150 primary fits (three detectors, 50 pools, up to 30 epochs) ran on CUDA. The 18 PetShop, Eadro and DejaVu compact-budget fits originally ran on CPU and were checked separately on CPU (Table~S14). Windows restart at the SWaT observation gap. Detectors score stitched offline streams continuously, including the 76.6-hour gap between GAIA's two test segments. Threshold calibration uses a strictly disjoint CAL pool: from finite CAL scores, scores at or below $\mathrm{median} + 8\max(\mathrm{IQR}, 10^{-9})$ are retained (minimum 8 scores); for $n$ retained sorted scores, $T_\alpha = s_{(\lceil(n+1)(1-\alpha)\rceil)}$ (or $+\infty$ when the rank exceeds $n$, equivalently requiring $n \ge \lceil 1/\alpha\rceil - 1$ retained scores for a finite threshold---necessary for a finite threshold, though not sufficient to guarantee correct diagnostic firing; e.g., $\alpha=0.002$ requires $n \ge 499$, which fails on 365 of 410 RCAEval cases, and Nezha supplies 29 raw calibration steps per system). Fire requires a finite score strictly above $T_\alpha$.
+
+\textbf{Gate-oriented controls (ranker-derived evidence $\to$ Fire/Hold).} These four controls repurpose general-purpose statistical calibration and sequential detection rules on the same ranker-derived evidence stream:
+\begin{itemize}
+  \setlength{\itemsep}{0.8pt}\setlength{\parskip}{0pt}\setlength{\topsep}{1.5pt}
+  \item \textbf{CUSUM}: Standardizes the maximum native ranker score on CAL, accumulates $C_t = \max(0, C_{t-1} + z_t - 0.5)$, fires strictly above the upper order statistic of its no-reset calibration path, and resets after Fire.
+  \item \textbf{Split-conformal (SC)}: Compares the learned no-trend evidence score (64 past steps, seeds 42--44) against the fixed upper order statistic of untrimmed finite CAL scores.
+  \item \textbf{ACI}: Applies the same no-trend score to a 512-score FIFO initialized from trimmed CAL with $\alpha_1 = \alpha$; after each decision $a_t$, appends finite scores and updates $\alpha_{t+1} = \mathrm{clip}(\alpha_t + 0.01(\alpha - a_t), 10^{-6}, 0.5)$.
+  \item \textbf{SPRT}: Codes exceedances of a fixed 5\% CAL threshold into a Bernoulli log-likelihood ratio ($p_0 = 0.05$, $p_1 = 0.20$, $\beta = 0.10$) with upper boundary $\log((1-\beta)/\alpha)$ (Fire) and lower boundary $\log(\beta/(1-\alpha))$, resetting upon hitting either boundary.
+\end{itemize}
+
+\subsection{Notation and evaluation quick reference}
+\label{sec:s1_3}
+
+$\mathrm{JDR}@k$ and $\mathrm{WFR}@k$ are the fractions of fault steps displaying correct and incorrect Top-$k$ rankings. Their sum is coverage ($k=3$ primary, $k=1$ in the strict companion). At frozen levels, DP pools correct and total fault displays within each family and seed, then averages over firing families. Table~S7 uses interpolated family rates at matched FPR. $\mathrm{FPR}_{\mathcal N}$ is the normal firing rate. Two-Cost Net Diagnostic Utility is $U_k(\alpha;\lambda,\mu) = \mathrm{JDR}@k(\alpha) - \lambda\,\mathrm{FPR}_{\mathcal N}(\alpha) - \mu\,\mathrm{WFR}@k(\alpha)$ (Always-Hold $= 0$); event utility uses $(\mathrm{EDR}_H@3,\mathrm{EWR}_H@3)$ on contiguous fault runs (Table~S16). Table~S15 uses official IDs in its seven-family primary panel. \emph{LOFO} transfers the single $\alpha \in \mathcal{A}$ maximizing equal-family mean utility on the remaining source families (ties broken by lower $\mathrm{FPR}_{\mathcal N}$, then smaller $\alpha$); \emph{own-envelope} selects the best $\alpha$ per family on its own test grid as an upper-bound reference. Primary inference treats the $n=9$ benchmark families as paired units.
+\par}
+
+\needspace{4\baselineskip}
+\section{Multiplicity-Adjusted Paired Inference and Price-Sensitivity Audits}
+
+\begin{table}[H]
+\caption{Multiplicity-adjusted paired inference across the nine-family panel ($n=9$ families; Full minus each external baseline, 30-epoch early-stopping neural baselines). Marginal 95\% confidence intervals use 10,000 paired family bootstrap resamples; $p$-values use exact two-sided Wilcoxon signed-rank tests with 16-test Holm correction per ($\mu$, protocol) block (8 external baselines $\times$ 2 $\lambda$ prices).}
+\label{tab:s1_paired_stats}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\renewcommand{\arraystretch}{0.96}
+\begin{tabular}{@{}l rccrr rccrr@{}}
+\toprule
+ & \multicolumn{5}{c}{$\lambda = 0.5$} & \multicolumn{5}{c}{$\lambda = 1.0$} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+Comparator & $\Delta U_3$ & 95\% CI & W/L/T & Raw $p$ & Holm $p$ & $\Delta U_3$ & 95\% CI & W/L/T & Raw $p$ & Holm $p$ \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Panel A: Family-specific own-envelope selection ($\mu=0.5$)}} \\
+TranAD & +0.0685 & [+0.022, +0.126] & 7/1/1 & 0.0156 & 0.1562 & +0.1091 & [+0.015, +0.246] & 7/1/1 & 0.0781 & 0.5195 \\
+BOCPD & +0.0713 & [+0.016, +0.147] & 7/1/1 & 0.0391 & 0.3516 & +0.1172 & [+0.037, +0.246] & 8/0/1 & 0.0078 & 0.1250 \\
+MTGFlow & +0.1070 & [+0.050, +0.173] & 8/0/1 & 0.0078 & 0.1250 & +0.1653 & [+0.046, +0.325] & 8/0/1 & 0.0078 & 0.1250 \\
+D3R & +0.0982 & [+0.047, +0.155] & 8/0/1 & 0.0078 & 0.1250 & +0.1563 & [+0.047, +0.296] & 8/0/1 & 0.0078 & 0.1250 \\
+ACI & +0.0836 & [+0.035, +0.131] & 8/1/0 & 0.0117 & 0.1289 & +0.0724 & [+0.025, +0.117] & 8/1/0 & 0.0391 & 0.3516 \\
+CUSUM & +0.0594 & [+0.000, +0.140] & 6/2/1 & 0.1484 & 0.7422 & +0.0863 & [-0.008, +0.228] & 6/2/1 & 0.1953 & 0.7812 \\
+SC & +0.0218 & [-0.005, +0.050] & 5/3/1 & 0.2500 & 0.7812 & +0.0096 & [-0.025, +0.042] & 5/3/1 & 0.5469 & 0.7812 \\
+SPRT & +0.0423 & [+0.007, +0.082] & 7/2/0 & 0.0742 & 0.5195 & +0.0390 & [-0.012, +0.099] & 7/2/0 & 0.2031 & 0.7812 \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Panel B: Cross-family LOFO level transfer ($\mu=0.5$)}} \\
+TranAD & +0.0383 & [+0.001, +0.090] & 6/2/1 & 0.1953 & 1.0000 & +0.0807 & [-0.013, +0.217] & 5/3/1 & 0.1953 & 1.0000 \\
+BOCPD & +0.0435 & [-0.015, +0.123] & 5/3/1 & 0.5469 & 1.0000 & +0.0870 & [+0.003, +0.220] & 5/3/1 & 0.1484 & 1.0000 \\
+MTGFlow & +0.1134 & [+0.048, +0.182] & 6/2/1 & 0.0391 & 0.6250 & +0.1869 & [+0.030, +0.360] & 6/2/1 & 0.0781 & 0.9648 \\
+D3R & +0.0888 & [+0.030, +0.156] & 6/2/1 & 0.0391 & 0.6250 & +0.1351 & [+0.016, +0.288] & 6/2/1 & 0.0781 & 0.9648 \\
+ACI & +0.0703 & [+0.010, +0.129] & 7/2/0 & 0.0742 & 0.9648 & +0.0463 & [-0.002, +0.093] & 7/2/0 & 0.0742 & 0.9648 \\
+CUSUM & +0.0338 & [-0.040, +0.127] & 4/4/1 & 0.8438 & 1.0000 & +0.0636 & [-0.042, +0.213] & 5/3/1 & 0.5469 & 1.0000 \\
+SC & +0.0959 & [+0.019, +0.198] & 7/1/1 & 0.0391 & 0.6250 & +0.0325 & [+0.001, +0.065] & 5/3/1 & 0.1484 & 1.0000 \\
+SPRT & +0.0930 & [+0.015, +0.195] & 6/3/0 & 0.0742 & 0.9648 & +0.1297 & [+0.006, +0.329] & 6/3/0 & 0.0977 & 0.9648 \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Panel C: Cross-family LOFO level transfer ($\mu=0.3$)}} \\
+TranAD & +0.0459 & [-0.012, +0.101] & 5/4/0 & 0.2500 & 1.0000 & +0.0721 & [-0.020, +0.185] & 5/3/1 & 0.2500 & 1.0000 \\
+BOCPD & +0.0479 & [-0.023, +0.130] & 4/5/0 & 0.4961 & 1.0000 & +0.0778 & [-0.013, +0.209] & 5/3/1 & 0.3125 & 1.0000 \\
+MTGFlow & +0.0908 & [+0.022, +0.155] & 7/2/0 & 0.0547 & 0.8203 & +0.1684 & [+0.031, +0.317] & 6/2/1 & 0.0781 & 1.0000 \\
+D3R & +0.0755 & [+0.010, +0.142] & 7/2/0 & 0.0742 & 1.0000 & +0.1620 & [+0.032, +0.305] & 6/2/1 & 0.1094 & 1.0000 \\
+ACI & +0.1297 & [+0.079, +0.177] & 8/1/0 & 0.0078 & 0.1250 & +0.0648 & [+0.009, +0.117] & 7/2/0 & 0.0742 & 1.0000 \\
+CUSUM & +0.0922 & [+0.007, +0.178] & 6/3/0 & 0.1289 & 1.0000 & +0.0989 & [-0.017, +0.241] & 5/3/1 & 0.3125 & 1.0000 \\
+SC & +0.0799 & [+0.013, +0.160] & 7/2/0 & 0.0742 & 1.0000 & +0.0846 & [-0.022, +0.247] & 4/4/1 & 0.4609 & 1.0000 \\
+SPRT & +0.0451 & [-0.011, +0.127] & 5/4/0 & 0.4961 & 1.0000 & +0.1258 & [+0.006, +0.311] & 6/3/0 & 0.0742 & 1.0000 \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Panel D: Cross-family LOFO level transfer ($\mu=0$, one-cost baseline)}} \\
+TranAD & +0.0219 & [-0.072, +0.109] & 5/4/0 & 0.5703 & 1.0000 & +0.0802 & [-0.036, +0.192] & 5/3/1 & 0.3828 & 1.0000 \\
+BOCPD & +0.0488 & [-0.051, +0.143] & 5/4/0 & 0.4961 & 1.0000 & +0.0605 & [-0.060, +0.198] & 4/4/1 & 0.5469 & 1.0000 \\
+MTGFlow & +0.0522 & [-0.044, +0.134] & 6/3/0 & 0.3008 & 1.0000 & +0.1508 & [+0.000, +0.291] & 6/2/1 & 0.1094 & 1.0000 \\
+D3R & +0.0573 & [-0.040, +0.148] & 6/3/0 & 0.3594 & 1.0000 & +0.1445 & [-0.001, +0.285] & 6/2/1 & 0.1484 & 1.0000 \\
+ACI & +0.1345 & [+0.082, +0.192] & 9/0/0 & 0.0039 & 0.0625 & +0.1049 & [+0.042, +0.168] & 7/2/0 & 0.0391 & 0.5859 \\
+CUSUM & +0.1077 & [+0.028, +0.193] & 7/2/0 & 0.0547 & 0.7656 & +0.1518 & [+0.027, +0.287] & 6/2/1 & 0.1094 & 1.0000 \\
+SC & +0.0292 & [-0.007, +0.073] & 6/3/0 & 0.2031 & 1.0000 & +0.0800 & [-0.016, +0.231] & 5/3/1 & 0.3828 & 1.0000 \\
+SPRT & +0.0227 & [-0.015, +0.069] & 6/3/0 & 0.5703 & 1.0000 & +0.0382 & [-0.075, +0.206] & 3/6/0 & 0.7344 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\raggedright\scriptsize
+\emph{Note:} With $n=9$ paired families, the smallest attainable exact two-sided Wilcoxon $p$-value is $2/2^9 = 0.003906$, fixing a mathematical lower bound of $16 \times 2/2^9 = 0.0625$ on the first Holm-adjusted step. Minimum Holm-adjusted $p$-values across all 16 tests are 0.1250, 0.1875, and 0.1250 for own-envelope ($\mu = 0, 0.3, 0.5$) and 0.0625, 0.1250, and 0.6250 for LOFO ($\mu = 0, 0.3, 0.5$; 0.0625 across $\mu\le 0.2$). Own-envelope paired blocks for $\mu \in \{0, 0.3, 1.0\}$ (all eight external comparators, all wins/losses) reside in the 30-epoch replication archive at \texttt{data/stats\_pairs\_30ep.csv}.
+\end{table}
+
+\begin{table}[H]
+\caption{Wide price-sensitivity sweep ($\lambda \in [0,3]$, 61 prices at step 0.05), leave-one-family-out influence of GAIA, repriced frozen one-cost LOFO levels, and equal-weight 14-cost stratum summaries (30-epoch early-stopping neural baselines).}
+\label{tab:s2_price_sensitivity}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{0.98}
+\textbf{Panel A:} Lead counts (out of 61 prices $\lambda \in [0,3]$) where Full exceeds all eight external baselines, exceeds $H\!\wedge\!G$, or ranks first among all 11 policies.\\[2pt]
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{All 9 families} & \multicolumn{3}{c}{Without GAIA (8 families)} & \multicolumn{3}{c}{Own-envelope (9 / w/o GAIA)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Error cost $\mu$ & $>$8 ext. & $>H\!\wedge\!G$ & Rank 1/11 & $>$8 ext. & $>H\!\wedge\!G$ & Rank 1/11 & $>$8 ext. & $>H\!\wedge\!G$ & Rank 1/11 \\
+\midrule
+$\mu = 0$ (one-cost) & 44/61 & 36/61 & 22/61 & 6/61 & 22/61 & 0/61 & 22 / 5 & 8 / 5 & 2 / 0 \\
+$\mu = 0.3$ (moderate) & 40/61 & 44/61 & 37/61 & 8/61 & 35/61 & 3/61 & 33 / 22 & 18 / 6 & 15 / 4 \\
+\textbf{$\mu = 0.5$ (primary)} & \textbf{48/61} & \textbf{52/61} & \textbf{42/61} & \textbf{36/61} & 54/61 & 31/61 & 34 / 25 & 15 / 6 & 14 / 5 \\
+\bottomrule
+\end{tabular}
+
+\vspace{5pt}
+\textbf{Panel B:} Repricing frozen $\mu=0$ LOFO levels under positive wrong-display cost $\mu > 0$ (no re-selection of $\alpha$; Full leads all eight external methods on 13/14 settings).\\[2pt]
+\begin{tabular}{@{}rrrrlrr@{}}
+\toprule
+$\lambda$ & $\mu$ & Full $U_3$ & Best ext.\ $U_3$ & Rival & $\Delta_{\mathrm{ext}}$ & $\Delta_{H\wedge G}$ \\
+\midrule
+0.5 & 0.05 & 0.1509 & 0.1277 & TranAD & \textbf{+0.0232} & +0.0034 \\
+0.5 & 0.1 & 0.1395 & 0.1150 & SPRT & \textbf{+0.0245} & +0.0043 \\
+0.5 & 0.2 & 0.1167 & 0.0905 & SPRT & \textbf{+0.0262} & +0.0063 \\
+0.5 & 0.3 & 0.0939 & 0.0660 & SPRT & \textbf{+0.0280} & +0.0082 \\
+0.5 & 0.5 & 0.0484 & 0.0169 & SPRT & \textbf{+0.0315} & +0.0120 \\
+0.5 & 0.75 & -0.0086 & -0.0337 & BOCPD & \textbf{+0.0251} & +0.0168 \\
+0.5 & 1 & -0.0656 & -0.0827 & BOCPD & \textbf{+0.0172} & +0.0216 \\
+\midrule
+1 & 0.05 & 0.0966 & 0.0528 & SPRT & \textbf{+0.0438} & -0.0056 \\
+1 & 0.1 & 0.0902 & 0.0407 & SPRT & \textbf{+0.0495} & -0.0020 \\
+1 & 0.2 & 0.0774 & 0.0166 & SPRT & \textbf{+0.0608} & +0.0051 \\
+1 & 0.3 & 0.0646 & -0.0032 & ACI & \textbf{+0.0678} & +0.0123 \\
+1 & 0.5 & 0.0390 & -0.0041 & ACI & \textbf{+0.0431} & +0.0266 \\
+1 & 0.75 & 0.0069 & -0.0052 & ACI & \textbf{+0.0121} & +0.0444 \\
+1 & 1 & -0.0251 & -0.0063 & ACI & -0.0188 & +0.0623 \\
+\bottomrule
+\end{tabular}
+
+\vspace{5pt}
+\textbf{Panel C:} Post-hoc, equal-weight summary across all 14 positive-$\mu$ LOFO settings across all four strata (repricing the same underlying family panel; 30-epoch early-stopping neural baselines).\\[2pt]
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabularx}{\linewidth}{@{}llccccY@{}}
+\toprule
+Stratum & Scope & Full $\bar{U}_3$ & Rk (w.) & Max gap & Wins & Closest comparators ($\bar{U}_3$ / max gap / wins) \\
+\midrule
+Macro-9 (8$\to$9) & Full+8 ext. & \textbf{0.0733} & 1.36 (3) & 0.0090 & 11/14 & SC (0.0232/0.0959/1); BOCPD (0.0100/0.1194/0) \\
+Macro-9 (8$\to$9) & All 11 & \textbf{0.0733} & 1.36 (3) & 0.0090 & 11/14 & $H\!\wedge\!(G\!\vee\!L)$ (0.0644/0.0191/0); $H\!\wedge\!G$ (0.0631/0.0200/0) \\
+Strict-4 (8$\to$4) & Full+8 ext. & \textbf{0.0819} & 1.50 (2) & 0.0569 & 7/14 & SPRT (0.0749/\textbf{0.0342}/4); SC (0.0604/0.0996/3) \\
+Strict-4 (8$\to$4) & All 11 & 0.0819 & 2.86 (4) & 0.0569 & 1/14 & $H\!\wedge\!(G\!\vee\!L)$ (\textbf{0.0838}/0.0630/1); $H\!\wedge\!G$ (0.0818/0.0625/7) \\
+Soft.-6 (8$\to$6) & Full+8 ext. & \textbf{0.0657} & 2.21 (5) & 0.0739 & 6/14 & CUSUM (0.0522/0.0982/6); BOCPD (0.0497/0.0952/2) \\
+Soft.-6 (5$\to$6) & Full+8 ext. & \textbf{0.0690} & 1.93 (5) & 0.0305 & 8/14 & BOCPD (0.0493/0.0513/0); MTGFlow (0.0470/0.0524/0) \\
+\bottomrule
+\end{tabularx}
+\par\vspace{2pt}\raggedright\scriptsize
+\emph{Note:} Each column in Panel~A summarizes Full's lead span across 61 repeated repricings ($\lambda\in[0,3]$) of the same family panel. Under re-selected LOFO (7 donors per fold), removing GAIA lowers Full's lead span from 44/61 to 6/61 at $\mu=0$, from 40/61 to 8/61 at $\mu=0.3$, and from 48/61 to 36/61 at $\mu=0.5$. Keeping each remaining family's 8-source LOFO $\alpha$ fixed before omitting GAIA gives 13/61 at $\mu=0$, 36/61 at $\mu=0.3$, and 48/61 at $\mu=0.5$. GAIA uses statistical rankers (BARO and N-Sigma). In Panel~C, all 14 settings reuse the same family panels and do not alter Table~S1; on Macro-9, external maximum gaps span 0.0959 (SC) to 0.1869 (MTGFlow), whereas on Strict-4 SPRT attains a smaller maximum gap (0.0342 vs.\ 0.0569) and $H\!\wedge\!(G\!\vee\!L)$ edges Full in mean utility (0.0838 vs.\ 0.0819).
+\end{table}
+
+\needspace{4\baselineskip}
+\section{Companion Per-Family LOFO Matrix and Provenance Stratifications}
+
+\begin{table}[H]
+\caption{Companion per-family held-out LOFO two-cost utility matrix $U_3(\alpha; \lambda=1.0, \mu=0.5)$ complementing main-paper Table~4 ($\lambda=0.5,\mu=0.5$). Bold marks the highest value in each row.}
+\label{tab:s3_family_mu05}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Family / stratum & Full & $H\!\wedge\!G$ & TranAD & BOCPD & MTGFlow & D3R & ACI & CUSUM & SC & SPRT \\
+\midrule
+RCAEval & \textbf{0.1204} & 0.0498 & 0.0184 & 0.0115 & 0.0380 & 0.0420 & 0.0004 & 0.0231 & 0.0283 & 0.0221 \\
+WADI & 0.1560 & 0.1710 & \textbf{0.2496} & -0.4163 & -0.3744 & -0.3816 & 0.0019 & -0.4411 & 0.1620 & 0.0417 \\
+SWaT & -0.0939 & -0.1297 & -0.6803 & -0.1389 & -0.6365 & -0.5940 & \textbf{-0.0025} & -0.0996 & -0.0517 & -0.0167 \\
+Nezha & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & -0.0004 & 0.0000 & 0.0000 & \textbf{0.0201} \\
+\textit{Strict-4 mean} & \textbf{0.0456} & 0.0228 & -0.1031 & -0.1359 & -0.2432 & -0.2334 & -0.0001 & -0.1294 & 0.0346 & 0.0168 \\
+\midrule
+PetShop & 0.0150 & -0.0172 & -0.0192 & 0.0582 & 0.0000 & 0.0000 & -0.0015 & \textbf{0.0714} & -0.0557 & -0.0383 \\
+Eadro & 0.0969 & 0.0564 & 0.1159 & 0.0993 & 0.1188 & 0.1278 & -0.0026 & \textbf{0.2615} & 0.0347 & 0.0170 \\
+DejaVu & -0.0108 & -0.0001 & \textbf{0.0000} & \textbf{0.0000} & \textbf{0.0000} & \textbf{0.0000} & -0.0015 & \textbf{0.0000} & \textbf{0.0000} & -0.0049 \\
+LEMMA-RCA & 0.1052 & \textbf{0.1063} & 0.0000 & 0.0131 & -0.4172 & 0.0000 & 0.0000 & 0.0224 & 0.0000 & 0.0479 \\
+GAIA & \textbf{0.0215} & -0.0059 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & -0.0005 & 0.0000 & 0.0000 & -0.8456 \\
+\textit{Offline-5 mean} & 0.0456 & 0.0279 & 0.0193 & 0.0341 & -0.0597 & 0.0256 & -0.0012 & \textbf{0.0711} & -0.0042 & -0.1648 \\
+\midrule
+\textit{Software-6 mean} & 0.0405 & 0.0138 & 0.0192 & 0.0282 & 0.0261 & 0.0283 & -0.0010 & \textbf{0.0593} & 0.0012 & -0.1383 \\
+\textbf{Macro-9 mean} & \textbf{0.0456} & 0.0256 & -0.0351 & -0.0415 & -0.1413 & -0.0895 & -0.0008 & -0.0180 & 0.0130 & -0.0841 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\raggedright\scriptsize
+\emph{Archived companion matrices:} Full per-family matrices for family-specific own-envelope ($\mu=0.5$, $\lambda\in\{0.5,1.0\}$) and all one-cost ($\mu=0$) LOFO and own-envelope grids---covering all 11 compared policies and all wins/losses uniformly---are archived in the 30-epoch replication archive at \texttt{data/revised\_per\_family\_matrix\_30ep.csv} (filter \texttt{protocol=='own\_envelope' \& mu==0.5} for test-grid $\mu=0.5$, and \texttt{mu==0.0 \& protocol in \{'leave\_one\_family','own\_envelope'\}} for one-cost grids, with \texttt{lam in \{0.5,1.0\}}).
+\end{table}
+
+\begin{table}[H]
+\caption{Provenance and domain-scope stratification summary across the nine-family replay for $(\lambda,\mu) \in \{0.5,1.0\} \times \{0, 0.3, 0.5\}$, pairing cross-family LOFO (left) and family-specific own-envelope (right) under 30-epoch early-stopping neural baselines. Strict-4: RCAEval, WADI, SWaT, Nezha; Offline-5: PetShop, Eadro, DejaVu, LEMMA-RCA, GAIA; Software-6: RCAEval, Nezha, PetShop, Eadro, DejaVu, GAIA.}
+\label{tab:s4_stratifications}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabular}{@{}lc rrrrl rrrrl@{}}
+\toprule
+& & \multicolumn{5}{c}{Cross-family LOFO (eight-source $\alpha$)} & \multicolumn{5}{c}{Family-specific own-envelope} \\
+\cmidrule(lr){3-7}\cmidrule(l){8-12}
+Stratum & $(\lambda,\mu)$ & Full & $H\!\wedge\!G$ & Best ext. & $\Delta_{\mathrm{ext}}$ & Rival & Full & $H\!\wedge\!G$ & Best ext. & $\Delta_{\mathrm{ext}}$ & Rival \\
+\midrule
+Strict-4 & $(0.5,0)$ & 0.2013 & 0.2007 & 0.1998 & \textbf{+0.0015} & SPRT & 0.2230 & 0.2361 & 0.2188 & \textbf{+0.0043} & SC \\
+Offline-5 & $(0.5,0)$ & 0.1311 & 0.1272 & 0.1754 & -0.0443 & BOCPD & 0.1621 & 0.1576 & 0.1842 & -0.0221 & TranAD \\
+Software-6 & $(0.5,0)$ & 0.1579 & 0.1480 & 0.1266 & \textbf{+0.0314} & MTGFlow & 0.1828 & 0.1725 & 0.1528 & \textbf{+0.0301} & SC \\
+Macro-9 & $(0.5,0)$ & 0.1623 & 0.1599 & 0.1404 & \textbf{+0.0219} & TranAD & 0.1892 & 0.1925 & 0.1785 & \textbf{+0.0106} & SC \\
+\midrule
+Strict-4 & $(1,0)$ & 0.1053 & 0.1587 & 0.1662 & -0.0609 & SPRT & 0.1810 & 0.1869 & 0.1754 & \textbf{+0.0057} & SC \\
+Offline-5 & $(1,0)$ & 0.1012 & 0.0751 & 0.1306 & -0.0294 & BOCPD & 0.1197 & 0.1214 & 0.1313 & -0.0116 & BOCPD \\
+Software-6 & $(1,0)$ & 0.1043 & 0.1140 & 0.1143 & -0.0100 & BOCPD & 0.1590 & 0.1478 & 0.1320 & \textbf{+0.0270} & SC \\
+Macro-9 & $(1,0)$ & 0.1030 & 0.1122 & 0.0648 & \textbf{+0.0382} & SPRT & 0.1470 & 0.1505 & 0.1449 & \textbf{+0.0021} & SC \\
+\midrule
+Strict-4 & $(0.5,0.3)$ & 0.1282 & 0.1312 & 0.1285 & -0.0003 & SPRT & 0.1441 & 0.1496 & 0.1408 & \textbf{+0.0033} & SC \\
+Offline-5 & $(0.5,0.3)$ & 0.0970 & 0.0802 & 0.1174 & -0.0204 & BOCPD & 0.1256 & 0.1091 & 0.1177 & \textbf{+0.0078} & BOCPD \\
+Software-6 & $(0.5,0.3)$ & 0.1030 & 0.0858 & 0.0708 & \textbf{+0.0322} & BOCPD & 0.1234 & 0.1027 & 0.0870 & \textbf{+0.0364} & CUSUM \\
+Macro-9 & $(0.5,0.3)$ & 0.1109 & 0.1029 & 0.0658 & \textbf{+0.0451} & SPRT & 0.1338 & 0.1271 & 0.1136 & \textbf{+0.0202} & SC \\
+\midrule
+Strict-4 & $(1,0.3)$ & 0.0591 & 0.0657 & 0.0404 & \textbf{+0.0187} & SC & 0.1116 & 0.1149 & 0.1114 & \textbf{+0.0002} & SC \\
+Offline-5 & $(1,0.3)$ & 0.0690 & 0.0484 & 0.0630 & \textbf{+0.0060} & BOCPD & 0.0893 & 0.0875 & 0.0764 & \textbf{+0.0129} & CUSUM \\
+Software-6 & $(1,0.3)$ & 0.0680 & 0.0504 & 0.0605 & \textbf{+0.0075} & CUSUM & 0.1024 & 0.0907 & 0.0763 & \textbf{+0.0261} & CUSUM \\
+Macro-9 & $(1,0.3)$ & 0.0646 & 0.0561 & -0.0002 & \textbf{+0.0648} & ACI & 0.0992 & 0.0997 & 0.0897 & \textbf{+0.0095} & SC \\
+\midrule
+Strict-4 & $(0.5,0.5)$ & 0.0631 & 0.0749 & 0.0393 & \textbf{+0.0237} & SC & 0.1008 & 0.1025 & 0.0982 & \textbf{+0.0027} & SC \\
+Offline-5 & $(0.5,0.5)$ & 0.0750 & 0.0360 & 0.0995 & -0.0245 & CUSUM & 0.1098 & 0.0998 & 0.0998 & \textbf{+0.0100} & CUSUM \\
+Software-6 & $(0.5,0.5)$ & 0.0571 & 0.0343 & 0.0598 & -0.0027 & CUSUM & 0.0938 & 0.0772 & 0.0727 & \textbf{+0.0210} & CUSUM \\
+Macro-9 & $(0.5,0.5)$ & 0.0697 & 0.0533 & 0.0359 & \textbf{+0.0338} & CUSUM & 0.1058 & 0.1010 & 0.0841 & \textbf{+0.0218} & SC \\
+\midrule
+Strict-4 & $(1,0.5)$ & 0.0456 & 0.0228 & 0.0346 & \textbf{+0.0110} & SC & 0.0729 & 0.0742 & 0.0780 & -0.0051 & SC \\
+Offline-5 & $(1,0.5)$ & 0.0456 & 0.0279 & 0.0711 & -0.0255 & CUSUM & 0.0794 & 0.0810 & 0.0714 & \textbf{+0.0080} & CUSUM \\
+Software-6 & $(1,0.5)$ & 0.0405 & 0.0138 & 0.0593 & -0.0188 & CUSUM & 0.0771 & 0.0686 & 0.0695 & \textbf{+0.0076} & CUSUM \\
+Macro-9 & $(1,0.5)$ & 0.0456 & 0.0256 & 0.0130 & \textbf{+0.0325} & SC & 0.0765 & 0.0780 & 0.0669 & \textbf{+0.0096} & SC \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\raggedright\scriptsize
+\emph{Note:} Cross-family LOFO averages held-out target utilities evaluated at each target's eight-source LOFO operating level (no within-stratum re-selection). Strict-4 verifies original-clock pre-test history; Offline-5 comprises causal replay-axis evaluations with separate, post-dated, or reconstructed normal references (Table~1 and Table~S11). Companion $H\!\wedge\!(G\!\vee\!L)$ values across every stratum and protocol appear in the 30-epoch replication archive at \texttt{data/revised\_stratifications\_30ep.csv}.
+\end{table}
+
+\needspace{4\baselineskip}
+\section{Common-Level Display Reliability and Rank-Correlation Summary}
+
+\begin{table}[H]
+\caption{Nine-family display reliability and general detection/diagnosis metrics at the common fixed operating level $\alpha = 0.0525$ (all nine families firing for every active policy; $U_3$ evaluated at $\lambda=0.5,\ \mu=0.5$), complementing main-paper Table~5 (held-out LOFO $\mu=0.5$). Bold marks the best active gating policy (excluding Always-Fire).}
+\label{tab:s5_fixed_alpha_reliability}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Policy & $U_3$ & JDR & WFR & COV & DP (\%) & $\mathrm{FPR}_{\mathcal N}$ (\%) & Pt.\ F1 & Ev.\ Rec. & EDR@3 & $T_3\ (H{=}10)$ \\
+\midrule
+\textit{Always-Fire} & -0.4191 & 0.387 & 0.613 & 1.000 & 38.5 & 100.0 & 0.424 & 1.000 & 0.601 & 5.61 \\
+\textbf{Full} & \textbf{0.0771} & 0.215 & 0.184 & 0.400 & 55.0 & 9.2 & 0.367 & 0.651 & 0.391 & 7.42 \\
+$H\!\wedge\!G$ & 0.0638 & 0.183 & 0.177 & 0.360 & \textbf{55.2} & 6.3 & 0.340 & 0.585 & 0.350 & 7.78 \\
+$H\!\wedge\!(G\!\vee\!L)$ & 0.0637 & 0.183 & 0.177 & 0.360 & 54.2 & 6.3 & 0.341 & 0.590 & 0.351 & 7.78 \\
+TranAD & -0.1392 & \textbf{0.371} & 0.473 & 0.844 & 40.0 & 54.7 & \textbf{0.449} & \textbf{0.942} & \textbf{0.570} & \textbf{5.95} \\
+BOCPD & -0.1089 & 0.305 & 0.391 & 0.696 & 42.3 & 43.6 & 0.439 & 0.807 & 0.485 & 6.55 \\
+MTGFlow & -0.1306 & 0.369 & 0.448 & 0.817 & 40.3 & 55.2 & 0.407 & 0.845 & 0.534 & 6.23 \\
+D3R & -0.1277 & 0.370 & 0.450 & 0.820 & 41.5 & 54.6 & 0.417 & 0.922 & 0.563 & 6.03 \\
+ACI & -0.0070 & 0.036 & 0.042 & 0.078 & 40.2 & \textbf{4.4} & 0.109 & 0.506 & 0.285 & 8.66 \\
+CUSUM & -0.0327 & 0.218 & 0.223 & 0.441 & 47.8 & 27.8 & 0.307 & 0.762 & 0.420 & 7.23 \\
+SC & 0.0134 & 0.230 & 0.264 & 0.493 & 43.9 & 16.9 & 0.426 & 0.749 & 0.429 & 7.27 \\
+SPRT & 0.0062 & 0.073 & 0.083 & 0.156 & 44.1 & 4.9 & 0.211 & 0.614 & 0.345 & 8.15 \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\raggedright\scriptsize
+\emph{Summary of rank correlations and archived secondary matrices:} Across the nine original policies (Full plus eight external baselines; unrounded macro means), raw-metric Kendall's $\tau_b$ at LOFO ($\lambda=0.5,\ \mu=0.5$) shows descriptive positive concordance between $U_3$ and fault-period display precision ($\tau_b=+0.611$, $p=0.025$) and negative concordance with $\mathrm{FPR}_{\mathcal N}$ ($\tau_b=-0.278$; $-0.667$, $p=0.013$ at $\lambda=1.0$) and WFR@3 ($\tau_b=-0.278$; $-0.500$ at $\lambda=1.0$). Conversely, at LOFO ($\lambda=1.0,\ \mu=0.5$), higher $U_3$ aligns negatively with bounded recall ($\tau_b=-0.389$) and raw event recall ($-0.111/-0.278$), and positively with longer censored detection delay ($+0.500$, $p=0.075$; $+0.278$ at $\lambda=0.5$) and censored first-correct $T_3$ ($+0.333$; $+0.056$ at $\lambda=0.5$). Note on CSV orientation: in the archived \texttt{revised\_general\_metrics\_kendall\_30ep.csv}, lower-is-better metrics ($\mathrm{FPR}_{\mathcal N}$, WFR@3, \texttt{Det\_Delay\_H10}, and \texttt{Corr\_Delay\_H10}) are negated in \texttt{kendall\_tau\_b} so positive values denote concordance with better performance (while \texttt{raw\_tau\_b} records unnegated signs). Secondary operating-point reliability matrices (own-envelope $\mu=0.5$ at $\lambda\in\{0.5,1.0\}$ and LOFO $\lambda=0.5,\ \mu=0$; all 12 policies uniformly) and the complete 10-metric Kendall $\tau_b$ matrix across all protocols are archived in the 30-epoch replication archive (see Section~8 for exact file paths).
+\end{table}
+
+\needspace{4\baselineskip}
+\section{Ten-Rule Ablation and Local Branch Mechanism}
+
+\begin{table}[H]
+\caption{Companion ten-rule ablation ($\mu=0$, $\mu=1.0$, and fixed $\alpha=0.0525$) and per-family Local branch increments ($\mathrm{Full} - H\!\wedge\!G$ at $\alpha=0.0525$), complementing main-paper Table~6 and Figure~8.}
+\label{tab:s6_ablation_detail}
+\centering\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.04}
+\textbf{Panel A:} Complete ten-rule LOFO utility ($\mu \in \{0, 1.0\}$) and common fixed-level ($\alpha = 0.0525$) rates and two-cost utilities.\\[2pt]
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{LOFO ($\mu=0$)} & \multicolumn{2}{c}{LOFO ($\mu=1.0$)} & \multicolumn{5}{c}{Fixed $\alpha = 0.0525$ (all 9 families)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-10}
+Agreement rule & $U_3(0.5)$ & $U_3(1.0)$ & $U_3(0.5)$ & $U_3(1.0)$ & JDR & $\mathrm{FPR}_{\mathcal N}$ & WFR & $U_3(0.5,0.5)$ & $U_3(1,0.5)$ \\
+\midrule
+\textbf{Full (2-of-3)} & 0.1623 & 0.1030 & 0.0075 & -0.0031 & 0.2151 & 0.0917 & 0.1844 & 0.0771 & 0.0312 \\
+$H\!\wedge\!G$ (w/o $L$) & 0.1599 & 0.1122 & 0.0027 & -0.0075 & 0.1834 & 0.0625 & 0.1765 & 0.0638 & 0.0326 \\
+$H\!\wedge\!L$ (w/o $G$) & 0.1178 & 0.0793 & 0.0279 & 0.0218 & 0.0733 & 0.0134 & 0.0330 & 0.0501 & 0.0433 \\
+$G\!\wedge\!L$ (w/o $H$) & 0.0999 & 0.0570 & 0.0426 & 0.0176 & 0.1047 & 0.0419 & 0.0402 & 0.0636 & 0.0427 \\
+$H\!\wedge\!(G\!\vee\!L)$ & 0.1585 & 0.1112 & 0.0027 & -0.0075 & 0.1835 & 0.0629 & 0.1768 & 0.0637 & 0.0322 \\
+$H$-only & 0.1570 & 0.0832 & -0.0124 & 0.0056 & 0.1941 & 0.0829 & 0.2014 & 0.0519 & 0.0105 \\
+$G$-only & 0.0866 & -0.0080 & -0.0049 & -0.0463 & 0.3263 & 0.4915 & 0.3478 & -0.0933 & -0.3391 \\
+$L$-only & 0.1019 & 0.0541 & 0.0403 & 0.0264 & 0.1051 & 0.0452 & 0.0416 & 0.0616 & 0.0390 \\
+OR (1-of-3) & 0.0911 & -0.0034 & 0.0145 & -0.0565 & 0.3372 & 0.5148 & 0.3738 & -0.1071 & -0.3645 \\
+AND (3-of-3) & 0.1199 & 0.0801 & 0.0285 & 0.0221 & 0.0731 & 0.0131 & 0.0327 & 0.0502 & 0.0437 \\
+\bottomrule
+\end{tabular}
+
+\vspace{5pt}
+\textbf{Panel B:} Per-family Local increment ($\mathrm{Full} - H\!\wedge\!G$) at common $\alpha = 0.0525$ (rates in percentage points).\\[2pt]
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Family & $\Delta\mathrm{JDR}@3$ (pp) & $\Delta\mathrm{FPR}_{\mathcal N}$ (pp) & $\Delta\mathrm{WFR}@3$ (pp) & $\Delta U_3(0.5,0)$ & $\Delta U_3(0.5,0.5)$ & $\Delta U_3(1,1)$ \\
+\midrule
+RCAEval & +1.24 & +3.23 & +1.75 & -0.0037 & -0.0125 & -0.0374 \\
+WADI & +0.00 & +2.89 & +0.55 & -0.0145 & -0.0172 & -0.0344 \\
+SWaT & +0.30 & +1.17 & +1.07 & -0.0028 & -0.0082 & -0.0194 \\
+Nezha & +0.50 & +0.31 & +0.00 & +0.0034 & +0.0034 & +0.0018 \\
+PetShop & +5.25 & +0.51 & +0.57 & +0.0499 & +0.0471 & +0.0417 \\
+Eadro & +5.80 & +2.04 & +0.00 & +0.0478 & +0.0478 & +0.0376 \\
+DejaVu & +0.01 & +3.41 & +1.14 & -0.0169 & -0.0226 & -0.0453 \\
+LEMMA-RCA & +5.50 & +11.04 & +0.07 & -0.0002 & -0.0006 & -0.0561 \\
+GAIA & +9.98 & +1.65 & +1.91 & +0.0916 & +0.0820 & +0.0642 \\
+\textbf{Macro-9 mean} & +3.18 & +2.92 & +0.78 & +0.0172 & +0.0132 & -0.0053 \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\raggedright\scriptsize
+\emph{WADI integer audit and joint rule-selection summary:} On WADI common valid support (914 fault, 16,237 normal steps), adding Local yields \textbf{0 added correct fault displays} across all six audited runs ($\alpha\in\{0.03396,0.05251\}\times\text{seeds }42\text{--}44$) while adding 2--9 wrong fault displays and 300--507 normal triggers (per-run integer counts in base ZIP \texttt{data/frozen\_curves/wadi\_local\_6run\_integer\_audit.csv}, filter \texttt{panel=='COMMON\_VALID'} and \texttt{method in \{'H\&G','RARE'\}}). Letting the eight source families jointly choose both the rule (Full vs.\ $H\!\wedge\!G$) and $\alpha$ in each LOFO fold yields \textbf{0 wins, 6 ties, and 8 losses} against fixed Full across the 14 positive-$\mu$ settings (114 Full vs.\ 12 $H\!\wedge\!G$ fold picks across 126 fold-cost pairs, all 12 $H\!\wedge\!G$ picks occurring when holding out GAIA or PetShop at $\mu\le 0.3$; full 16-cost table and fold trace in base ZIP \texttt{data/reference\_targets/JOINT\_SUMMARY.csv} and \texttt{JOINT\_FOLDS.csv}).
+\end{table}
+
+\needspace{4\baselineskip}
+\section{Matched-FPR, Calibration Provenance, Transfer Scope, and SWaT Controls}
+
+\begin{table}[H]
+\caption{Matched-realized-FPR comparison (linear interpolation strictly within each policy's observed FPR range per family) and nominal-versus-realized normal firing spread across the 24-level grid (30-epoch early-stopping neural baselines).}
+\label{tab:s7_matched_fpr}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.04}
+\textbf{Panel A:} Mean JDR@3 and DP (\%) across attaining families (counts in parentheses). Within each family, interpolate seed-averaged JDR and WFR at the target FPR, then take DP as JDR/(JDR+WFR). DP is omitted if any attaining family has zero coverage.\\[2pt]
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Policy & 1\% realized FPR & 2\% realized FPR & 5\% realized FPR & 10\% realized FPR \\
+\midrule
+\textbf{Full} & 0.080 / 61.9\% (7) & 0.112 / 62.1\% (7) & 0.189 / 61.3\% (8) & 0.215 / 53.4\% (9) \\
+$H\!\wedge\!G$ & 0.081 / 59.6\% (7) & 0.107 / 58.4\% (7) & 0.201 / 54.4\% (7) & 0.248 / 54.2\% (5) \\
+TranAD & 0.090 / 35.3\% (6) & 0.132 / 41.1\% (7) & 0.143 / 44.4\% (8) & 0.167 / 43.6\% (8) \\
+BOCPD & 0.042 / 46.9\% (6) & 0.057 / 47.0\% (6) & 0.124 / 47.0\% (7) & 0.148 / 47.2\% (7) \\
+MTGFlow & 0.013 / ---\% (5) & 0.090 / ---\% (7) & 0.113 / 42.1\% (7) & 0.168 / 47.3\% (6) \\
+D3R & 0.084 / 40.6\% (6) & 0.097 / 40.6\% (6) & 0.113 / 43.9\% (7) & 0.145 / 44.0\% (7) \\
+ACI & 0.012 / ---\% (9) & 0.021 / ---\% (9) & 0.047 / 43.7\% (9) & 0.078 / 44.0\% (9) \\
+CUSUM & 0.072 / 56.4\% (7) & 0.090 / 54.8\% (7) & 0.114 / 52.2\% (7) & 0.125 / 47.5\% (6) \\
+SC & 0.089 / 52.6\% (8) & 0.124 / 50.8\% (8) & 0.167 / 47.0\% (9) & 0.199 / 44.5\% (8) \\
+SPRT & 0.092 / 31.4\% (4) & 0.069 / 60.8\% (4) & 0.159 / 60.1\% (4) & 0.099 / 39.4\% (1) \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\textbf{Panel B:} Nine-family macro realized $\mathrm{FPR}_{\mathcal N}$ (\%) at four representative nominal grid levels $\alpha$.\\[2pt]
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & $\alpha = 0.0020$ & $\alpha = 0.0092$ & $\alpha = 0.0525$ & $\alpha = 0.3000$ \\
+\midrule
+\textbf{Full} & 1.17\% & 2.51\% & 9.17\% & 32.94\% \\
+$H\!\wedge\!G$ & 1.15\% & 2.34\% & 6.25\% & 19.15\% \\
+TranAD & 9.01\% & 22.22\% & 54.68\% & 70.38\% \\
+BOCPD & 8.18\% & 16.97\% & 43.65\% & 61.20\% \\
+MTGFlow & 14.15\% & 29.26\% & 55.17\% & 66.54\% \\
+D3R & 13.80\% & 28.45\% & 54.55\% & 67.70\% \\
+ACI & 0.17\% & 0.75\% & 4.37\% & 23.12\% \\
+CUSUM & 7.56\% & 13.96\% & 27.79\% & 36.93\% \\
+SC & 0.62\% & 1.86\% & 16.87\% & 32.05\% \\
+SPRT & 2.86\% & 3.63\% & 4.95\% & 15.07\% \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\raggedright\scriptsize
+\emph{Note:} Common support simultaneously attained by all nine original methods shrinks to 3, 1, 2, and 0 families at 1\%, 2\%, 5\%, and 10\% realized FPR, respectively (4, 2, 2, and 1 across the five gate controls, leaving only SWaT at 10\%). On SWaT alone at $\alpha=0.0525$, the four telemetry detectors fire on 32,126 (TranAD, 81.3\%), 7,273 (BOCPD, 18.4\%), 28,793 (MTGFlow, 72.9\%), and 27,178 (D3R, 68.8\%) of the same 39,494 normal steps.
+\end{table}
+
+\begin{table}[H]
+\caption{RE1-OB calibration provenance study on 100 physical incidents (45 long, 55 short; two ranker views each): Panel~A isolates calibration source under full-pool multi-donor shared-fit MTGFlow ($5{,}000+512$ rows); Panel~B reports the matched-budget $2\times 2\times 2$ factorial giving RARE and MTGFlow identical contiguous FIT ($L_{\mathrm{FIT}}=1{,}157/200$) and CAL ($L_{\mathrm{CAL}}=314/53$) lengths at frozen eight-family transferred levels; Panel~C compares Panel~A arms at four matched realized normal FPR tiers.}
+\label{tab:s8_re1ob_calibration}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.96}
+\textbf{Panel A:} Single-factor calibration control (MTGFlow arms share full-pool FIT weights; RARE uses local FIT. Transferred rows reprice levels selected at $\mu=0$ over 61 prices on the same 100 incidents).\\[1pt]
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+MTGFlow calibration arm & Evaluation mode & $\mu$ & Full wins & MTGFlow wins & Ties & Range of (MTGFlow $-$ Full) \\
+\midrule
+Arm A: Original shared CAL & Own-envelope & 0 & 61/61 & 0/61 & 0 & [-0.1531, -0.0148] \\
+ &  & 0.3 & 59/61 & 2/61 & 0 & [-0.1578, +0.0141] \\
+ &  & 0.5 & 58/61 & 3/61 & 0 & [-0.1611, +0.0129] \\
+ &  & 1 & 57/61 & 4/61 & 0 & [-0.1703, +0.0102] \\
+ & Transferred $\alpha$ (one-cost) & 0 & 43/61 & 18/61 & 0 & [-0.0751, +0.1393] \\
+ &  & 0.3 & 39/61 & 22/61 & 0 & [-0.0829, +0.1102] \\
+ &  & 0.5 & 37/61 & 24/61 & 0 & [-0.0881, +0.0908] \\
+ &  & 1 & 21/61 & 40/61 & 0 & [-0.1011, +0.1171] \\
+\midrule
+Arm B: Budget-matched shared CAL & Own-envelope & 0 & 61/61 & 0/61 & 0 & [-0.2343, -0.0134] \\
+ &  & 0.3 & 59/61 & 2/61 & 0 & [-0.2146, +0.0158] \\
+ &  & 0.5 & 59/61 & 2/61 & 0 & [-0.2012, +0.0179] \\
+ &  & 1 & 59/61 & 2/61 & 0 & [-0.1685, +0.0088] \\
+ & Transferred $\alpha$ (one-cost) & 0 & 43/61 & 0/61 & 18 & [-0.3170, +0.0000] \\
+ &  & 0.3 & 39/61 & 4/61 & 18 & [-0.2647, +0.0209] \\
+ &  & 0.5 & 37/61 & 6/61 & 18 & [-0.2297, +0.0550] \\
+ &  & 1 & 34/61 & 9/61 & 18 & [-0.1516, +0.1677] \\
+\midrule
+Arm C: Budget-matched target-local CAL & Own-envelope & 0 & 0/61 & 61/61 & 0 & [+0.0037, +0.0623] \\
+ &  & 0.3 & 5/61 & 56/61 & 0 & [-0.0104, +0.0577] \\
+ &  & 0.5 & 0/61 & \textbf{61/61} & 0 & [+0.0013, +0.0544] \\
+ &  & 1 & 0/61 & 61/61 & 0 & [+0.0099, +0.0455] \\
+ & Transferred $\alpha$ (one-cost) & 0 & 42/61 & 1/61 & 18 & [-0.3170, +0.0037] \\
+ &  & 0.3 & 35/61 & 8/61 & 18 & [-0.2647, +0.0290] \\
+ &  & 0.5 & 35/61 & 8/61 & 18 & [-0.2297, +0.0749] \\
+ &  & 1 & 35/61 & 8/61 & 18 & [-0.1516, +0.1898] \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\textbf{Panel B:} Matched-budget $2\times 2\times 2$ factorial ($\mu=0.5$, frozen eight-family transferred levels: RARE $\alpha=0.0422/0.0220$, MTGFlow $\alpha=0.0038$; $n=100$ physical cases, 10,000 paired case bootstrap resamples; $\Delta U = U_{\mathrm{RARE}} - U_{\mathrm{MTGFlow}}$).\\[1pt]
+\begin{tabular}{@{}lcrrlrl@{}}
+\toprule
+Cell (FIT / CAL) & $\lambda$ & RARE W1 (W2) & MTGFlow & $\Delta U_{\mathrm{W1}}$ [95\% CI] & Env.\ $\Delta U$ & Full$-H\!\wedge\!G$ [95\% CI] \\
+\midrule
+SS (Shared / Shared) & 0.5 & 0.2152 (0.1701) & 0.0343 & \textbf{+0.1808} [+0.122, +0.239] & +0.1917 & $-0.0144$ [$-0.023$, $-0.004$] \\
+                     & 1.0 & 0.1975 (0.1471) & $-0.1857$ & \textbf{+0.3832} [+0.284, +0.482] & +0.2198 & $-0.0122$ [$-0.019$, $-0.004$] \\
+SL (Shared / Local)  & 0.5 & 0.2160 (0.2074) & 0.2126 & +0.0034 [$-0.036$, +0.043] & +0.0055 & $-0.0171$ [$-0.022$, $-0.012$] \\
+                     & 1.0 & 0.2066 (0.1922) & 0.1711 & +0.0354 [$-0.012$, +0.085] & +0.0324 & $-0.0174$ [$-0.021$, $-0.013$] \\
+LS (Local / Shared)  & 0.5 & 0.2278 (0.2039) & 0.0615 & \textbf{+0.1663} [+0.099, +0.238] & +0.1224 & \textbf{+0.0109} [+0.002, +0.021] \\
+                     & 1.0 & 0.2062 (0.1800) & 0.0574 & \textbf{+0.1488} [+0.082, +0.220] & +0.1138 & \textbf{+0.0094} [+0.001, +0.019] \\
+LL (Local / Local)   & 0.5 & 0.2286 (0.2286) & 0.1375 & \textbf{+0.0912} [+0.036, +0.149] & +0.0541 & $-0.0042$ [$-0.011$, +0.004] \\
+                     & 1.0 & 0.2069 (0.2069) & 0.0637 & \textbf{+0.1432} [+0.074, +0.215] & +0.1252 & $-0.0040$ [$-0.011$, +0.005] \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\textbf{Panel C:} Matched-realized-FPR rates on the Panel~A curves (100 RE1-OB cases; $\Delta U_3 = U_{\mathrm{Full}} - U_{\mathrm{Local\,MTGFlow}}$ at $\mu=0.5$; normal-firing penalty cancels at equal FPR, showing ranking reversal from $1\%/2\%$ to $5\%/10\%$).\\[1pt]
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Full} & \multicolumn{2}{c}{Shared MTGFlow (Arm B)} & \multicolumn{2}{c}{Local MTGFlow (Arm C)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Matched normal FPR & JDR & WFR & JDR & WFR & JDR & WFR & $\Delta U_3$ ($\mu=0.5$) \\
+\midrule
+1\% & 0.2009 & 0.0585 & 0.0248 & 0.0079 & 0.3112 & 0.0969 & $-0.0912$ \\
+2\% & 0.2835 & 0.0825 & 0.0495 & 0.0159 & 0.3175 & 0.1125 & $-0.0190$ \\
+5\% & 0.3357 & 0.1568 & 0.1239 & 0.0396 & 0.3542 & 0.2229 & \textbf{+0.0146} \\
+10\% & 0.3618 & 0.2001 & 0.2477 & 0.0793 & 0.3758 & 0.2883 & \textbf{+0.0300} \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\raggedright\scriptsize
+\emph{Note:} All three RE1-OB panels retain the frozen 1-epoch MTGFlow calibration-control anchor (consistent with the archived D2 reversal; on RCAEval nine-family LOFO, 30-epoch MTGFlow changes only from $+0.0412$ to $+0.0488$). Panel~A switches MTGFlow's CAL source with RARE fixed. In a separate unequal-fit bridge retaining MTGFlow's $>4\times$ larger multi-donor fitting pool ($5{,}000+512$ rows) against matched-length shared-fit RARE ($1{,}157/200$ rows) at $\mu=0.5$ eight-source levels (native warmup), switching both from shared to local CAL changes $\Delta U$ from $+0.0145$ to $-0.0423$ at $\lambda=0.5$ and from $+0.0603$ to $-0.0477$ at $\lambda=1$ (addendum, \nolinkurl{data/exp_a_calibration/eight_cell_results.csv}). Panel~C interpolates Panel~A's equal-case, equal-view rates at matched FPR. In Panel~B, all 400 case-cells are strictly disjoint ($\text{FIT},\text{CAL}<\text{TEST}$); W1 keeps RARE's native causal prefix while W2 enforces strict 64-row Historical warmup ($\Delta U_{\mathrm{W2}}=-0.0053/+0.0211$ in SL at $\lambda=0.5/1.0$ and $+0.0912$ to $+0.3328$ in SS/LS/LL). Across 61 $\lambda\in[0,3]$ prices ($\mu=0.5$, W1 transferred/own-env.), RARE leads matched-budget MTGFlow on 61/61 (61/61) in SS and LS, 59/61 (60/61) in LL, and 52/61 (53/61) in SL. RARE stays nearly invariant across cells ($0.2152$--$0.2286$ at $\lambda=0.5$), whereas MTGFlow gains under SL ($\mathrm{SL}-\mathrm{SS}=+0.1783$) but degrades under LL ($\mathrm{LL}-\mathrm{SL}=-0.0752$, $\mathrm{FPR}_{\mathcal N}$ $8.29\%\to 14.75\%$). Boundaries: (i) dropping the 44-case long donor pool leaves 56 cases (55 short cases where MTGFlow holds, plus 1 long case), pulling LL leave-one-pool-out to $-0.0166$ at $\lambda=0.5$ ($-0.0248$ at $\lambda=1.0$); (ii) on 45-case Long-CAL629 ($L_{\mathrm{FIT}}=842, L_{\mathrm{CAL}}=629\ge 499$), RARE still leads in SS ($+0.4236/+0.8854$) and SL ($+0.0215/+0.0792$), and fixed-vote Full beats $H\!\wedge\!G$ in SS ($+0.0126$) and SL ($+0.0140$).
+\end{table}
+
+\begin{table}[H]
+\caption{Source-restricted transfer audit isolating the two industrial testbeds with independent pre-attack normal recordings (WADI and SWaT) as operating-level sources against regular eight-family LOFO on the identical seven non-industrial target families (30-epoch early-stopping neural baselines).}
+\label{tab:s9_transfer_scope}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{}lcccrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Pos.-$\mu$ wins} & \multicolumn{2}{c}{$\lambda=0.5,\ \mu=0.5$} & \multicolumn{2}{c}{$\lambda=1.0,\ \mu=0.5$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Transfer protocol & Targets & vs.\ ext. & vs.\ $H\!\wedge\!G$ & Full $U_3$ & $\Delta_{\mathrm{ext}}$ & Full $U_3$ & $\Delta_{\mathrm{ext}}$ \\
+\midrule
+Regular 8-family LOFO $\to$ 7 targets & 7 & 8/14 & 14/14 & 0.0745 & -0.0002 & 0.0497 & -0.0043 \\
+WADI+SWaT sources $\to$ same 7 targets & 7 & 4/14 & 10/14 & 0.0411 & +0.0156 & 0.0364 & -0.0114 \\
+WADI+SWaT (excl.\ self) $\to$ all 9 targets & 9 & 12/14 & 10/14 & 0.0472 & +0.0354 & 0.0389 & +0.0219 \\
+WADI $\leftrightarrow$ SWaT cross-testbed & 2 & 5/14 & 9/14 & 0.0685 & +0.0037 & 0.0477 & -0.0023 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\raggedright\scriptsize
+\emph{Archived cell-by-cell transfer matrix:} All 16 cost pairs ($\lambda\in\{0.5,1.0\}\times\mu\in[0,1]$) comparing regular eight-family LOFO against WADI+SWaT-only sources on the same seven non-industrial targets (covering all policies and all wins/losses uniformly) are archived in the 30-epoch replication archive at \texttt{data/TRANSFER\_SUMMARY\_30ep.csv} and per-fold in \texttt{data/TRANSFER\_FOLDS\_30ep.csv}.
+\end{table}
+
+\begin{table}[H]
+\caption{SWaT multi-exporter comparison across all seven upstream rankers on the identical 1,544 rooted fault steps and 39,494 verified-normal steps (30-epoch early-stopping neural baselines). Each neural/causal exporter was trained on verified pre-attack normal data (seed 1, 7-step window).}
+\label{tab:s10_swat_rebuild}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{0.96}
+\textbf{Panel A:} Ungated upstream Top-3 hit counts (out of 1,544 fault steps) and grouped Full utility ($\mu=0$). Fixed $\alpha=0.05251/0.03396$ at $\lambda=0.5/1$. The envelope averages views within seed, maximizes over $\alpha$ per seed, then averages seeds.\\[1.5pt]
+\begin{tabular}{@{}lrrl @{\hspace{8pt}} lrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Per-exporter ungated Top-3 hits} & \multicolumn{5}{c}{Grouped Full $U_3(\alpha;\lambda,0)$ \& rank (of 9)} \\
+\cmidrule(lr){1-4}\cmidrule(l){5-9}
+Upstream ranker & Hits & Rate & View group & Grouping ($\lambda$) & Fixed $U_3$ & Rk & Env.\ $U_3$ & Rk \\
+\midrule
+N-Sigma & 743 & 48.12\% & Primary 3 \& All 7 & Primary three (0.5) & 0.04029 & 3 & 0.05649 & 2 \\
+iTransformer & 630 & 40.80\% & Primary 3, M6, All 7 & Primary three (1) & $-0.02574$ & 4 & 0.00227 & 2 \\
+FEDformer & 418 & 27.07\% & Primary 3, M6, All 7 & Matched six (0.5) & 0.02996 & 2 & \textbf{0.05488} & \textbf{1} \\
+AERCA & 483 & 31.28\% & Matched 6 \& All 7 & Matched six (1) & $-0.01421$ & 3 & \textbf{0.02878} & \textbf{1} \\
+GVAR & 395 & 25.58\% & Matched 6 \& All 7 & All seven (0.5) & 0.04328 & 2 & \textbf{0.06101} & \textbf{1} \\
+CausalRCA & 394 & 25.52\% & Matched 6 \& All 7 & All seven (1) & $-0.01308$ & 3 & \textbf{0.02325} & \textbf{1} \\
+CrGSTA & 242 & 15.67\% & Matched 6 \& All 7 & \multicolumn{5}{l}{\scriptsize\textit{Note:} Matched six = six neural/causal views.} \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\textbf{Panel B:} Dual-cost ($\mu=0.5$) per-ranker and grouped SWaT utility under frozen eight-source LOFO operating levels (all 9 comparable policies present in every row; 1,544 fault and 39,494 normal steps on the same SWaT system).\\[1.5pt]
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrccrrrllcr@{}}
+\toprule
+& & \multicolumn{4}{c}{$\lambda=0.5,\ \mu=0.5$ (Full $\alpha=0.0525$)} & \multicolumn{5}{c}{$\lambda=1.0,\ \mu=0.5$ (Full $\alpha=0.0177$)} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-11}
+View / group & Ungated & Full $U_3$ & Best ext. & $\Delta_{\mathrm{ext}}$ & Rank & Full $U_3$ & Best ext. & Rival & $\Delta_{\mathrm{ext}}$ & Rank \\
+\midrule
+N-Sigma & 48.12\% & $-0.0132$ & $-0.0010$ (ACI) & $-0.0122$ & 2/9 & $-0.1236$ & $-0.0023$ & ACI & $-0.1214$ & 4/9 \\
+iTransformer & 40.80\% & $-0.0707$ & $-0.0004$ (ACI) & $-0.0703$ & 6/9 & $-0.0564$ & $-0.0019$ & ACI & $-0.0544$ & 5/9 \\
+FEDformer & 27.07\% & $-0.1786$ & $-0.0018$ (ACI) & $-0.1769$ & 6/9 & $-0.1016$ & $-0.0032$ & ACI & $-0.0984$ & 5/9 \\
+AERCA & 31.28\% & $-0.2170$ & $-0.0020$ (ACI) & $-0.2149$ & 6/9 & $-0.1842$ & $-0.0034$ & ACI & $-0.1807$ & 5/9 \\
+GVAR & 25.58\% & $-0.0686$ & $+0.0134$ (SC) & $-0.0820$ & 5/9 & $-0.0509$ & $+0.0082$ & SC & $-0.0591$ & 4/9 \\
+CausalRCA & 25.52\% & $-0.1151$ & $+0.0125$ (SPRT) & $-0.1276$ & 6/9 & $-0.0088$ & $-0.0002$ & SPRT & $-0.0086$ & 3/9 \\
+CrGSTA & 15.67\% & $-0.1282$ & $-0.0030$ (ACI) & $-0.1252$ & 5/9 & $-0.0176$ & $-0.0043$ & ACI & $-0.0133$ & 3/9 \\
+\midrule
+Primary three & 38.67\% & $-0.0875$ & $-0.0011$ (ACI) & $-0.0865$ & 6/9 & $-0.0939$ & $-0.0025$ & ACI & $-0.0914$ & 4/9 \\
+Matched six & 27.66\% & $-0.1297$ & $-0.0018$ (ACI) & $-0.1279$ & 6/9 & $-0.0699$ & $-0.0032$ & ACI & $-0.0667$ & 5/9 \\
+All seven & 30.58\% & $-0.1131$ & $-0.0017$ (ACI) & $-0.1114$ & 6/9 & $-0.0776$ & $-0.0031$ & ACI & $-0.0745$ & 4/9 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\raggedright\scriptsize
+\emph{Note:} At $\alpha=0.0525$, TranAD displayed on the same 1,527/1,544 fault steps across all seven rankers. Correct Top-3 displays ranged from 239 with CrGSTA to 735 with N-Sigma. In Panel~B ($\mu=0.5$), each level was selected on the eight non-SWaT families (\texttt{TRANSFER\_FOLDS\_30ep.csv}). Active policies were negative in general on this drifting testbed (even the strongest external baseline remained below zero in 11/14 view-by-price cells, with near-silent ACI leading in 10/14); Full fell below the strongest external policy and Always-Hold (zero) in 14/14 comparisons while exceeding TranAD in 14/14 and BOCPD on 5/7 views at $\lambda=1$. The primary-three mean reproduces main Table~4 and Table~S3. In Panel~A, the matched-six own-envelope margins over the best external method at $\mu=0$ were $+0.00896$ and $+0.00073$ at $\lambda=0.5$ and $1$.
+\end{table}
+
+\needspace{4\baselineskip}
+\section{Source Provenance, Runtime, Software Transfer, and Sensitivity Studies}
+
+\begin{table}[H]
+\caption{Physical fitting (FIT), calibration (CAL), and test-support provenance across all nine benchmark families (hit counts listed in BARO, N-Sigma order where both statistical exporters apply).}
+\label{tab:s11_provenance}
+\centering\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{0.98}
+\begin{tabularx}{\linewidth}{@{}lP{0.41\linewidth}Y@{}}
+\toprule
+Family & Physical FIT and CAL provenance & Test support and ungated Top-3 hits \\
+\midrule
+RCAEval & Earlier donor FIT for rankers and detectors; donor CAL locks detector thresholds before target recording; target-local FIT/CAL fit and calibrate learned gates and ranker residual scales on strictly disjoint rows. & 410 eligible cases, 404 complete and 6 partial. Of 73,800 fault steps, 33,899 / 34,920 are hits (82,030 normal steps). Seeds 42/43/44 contribute 815/818/818 case/view pairs, respectively (2,451 runs). Fixed policies use the union of 819 pairs. \\
+WADI & Separate pre-attack normal recording: ranker $[0, 62766)$, gate FIT $[75458, 77558)$, gate CAL $[77558, 78458)$; detector FIT/CAL $[0, 62766)$ / $[62766, 78458)$. & 17,281 test steps; 351/914 named-root hits (296/856 under strict sensor dictionary); 16,237 jointly scorable verified-normal steps. \\
+SWaT & Separate pre-attack normal recording: 44,550 rows upstream FIT/val, 1,950 scale CAL, 2,100 gate FIT, 900 gate CAL; detector FIT/CAL 44,550/4,950. & 44,992 physical steps (windows restart after 82-s gap); 44,962 common steps per view (1,544 fault, 39,494 normal). Primary 3 hits (of 1,544): N-Sigma 743, iTransformer 630, FEDformer 418 (all 7 views in Table~S10). \\
+Nezha & Two systems each supply 112 FIT and 29 CAL steps from the earlier recording; later recordings reuse their system's reference. & OB2 (720 steps) and TT2 (740) supply both primary rates, with 87/229 fault hits per view. OB1 (788) and TT1 (320) are earlier reference and normal-control recordings. \\
+GAIA & 10 fully observable services supply 199 FIT and 86 CAL steps strictly preceding two test segments. & Two fully observed segments (1,196 and 30,760 steps; 4,817 fault, 23,290 normal). Hits: 1,993 / 2,012 of 4,817. Partial visibility audited separately (685 fault, 4,733 normal). \\
+DejaVu & A1/A2 release axes: 200 FIT and 128 CAL rows; A1 April 23 original-clock check uses 104-min FIT and 107-min CAL. & A1/A2 axis: 42 events (974 fault-window, 340 control minutes); multi-target hit requires all labeled targets in Top-3. Hits: 33 / 78 of 974 (Case~C: 31/99 each). A2 lacks verified acquisition clock. \\
+PetShop & FIT/CAL/normal test by workload: high and low traffic each 228/182/179, temporal traffic 640/512/500. For 42/48 issues the matched normal recording postdates the issue. & 48 official test issues (144 post-injection, 858 normal steps across workloads); hits: 40 / 40 of 144. Six-issue earliest-reference check audited separately (7/30 hits each). \\
+Eadro & Three confirmed-normal SN sessions in chronological order supply 1,441 FIT, 1,442 CAL, and 1,441 test steps; all postdate the four fault sessions. & 36 public injections (4,320 fault, 1,441 held-out normal seconds). Ungated hits: 1,841 / 1,835 of 4,320. \\
+LEMMA-RCA & December and June each use a strictly preceding 503/217 FIT/CAL split; May dates supply separate client-error evidence. & May (\texttt{robust\_z\_all}, 2,218 client-error steps; 2,188/2,218 hits: 957/968 + 1,231/1,250), June (\texttt{nsigma}, 5,176 backend-503 steps, 1,042 normal; 2,851/5,176 hits), December (\texttt{nsigma}, 174 MongoDB symptom steps; 48/174 hits). Targets reflect symptoms. \\
+\bottomrule
+\end{tabularx}
+\par\vspace{2pt}\raggedright\scriptsize
+\emph{Note:} Comparisons share scored timestamps within each available view. Partially observed RCAEval cases retain valid view/seed runs. The June LEMMA-RCA replay uses the verified CPU recovery of Historical seed~42 after a non-finite GPU loss.
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{Figure_S01_gaia_vote_trace.pdf}
+\caption{The first three complete fault intervals of the revised GAIA July
+BARO replay in chronological order (Historical seed 42). The eight-source
+LOFO level is $\alpha=0.03396$ at $\lambda=\mu=0.5$. Dark spans mark
+positive votes, displays, or an upstream Top-3 hit. All 60 steps lie on
+common valid support. The intervals contain 0, 7 and 20 displays, of which
+0, 0 and 20 are correct.}
+\label{fig:s1_vote_trace}
+\end{figure}
+
+\begin{table}[H]
+\caption{Frozen model profile, CPU runtime scaling, peak memory footprint, and software/hardware reproducibility environment.}
+\label{tab:s12_runtime}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}P{0.25\linewidth}Y@{}}
+\toprule
+Audit item & Verified specification \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Frozen exposure configuration \& inference}} \\
+Agreement / grid / costs & Equal-level 2-of-3 ($H, G, L$); 24 log-spaced levels $\alpha\in[0.002,0.30]$; primary $\lambda\in\{0.5,1\}\times\mu\in[0,1]$ (16 pairs) + 61-price $\lambda\in[0,3]$ sweep; $H$ seeds 42--44; Local FIFO = 512 finite scores \\
+Inference protocol & 10,000 paired family bootstrap resamples; exact two-sided Wilcoxon signed-rank with 16-test Holm adjustment \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{CPU latency, throughput, and memory footprint (single CPU thread; 128 warmup, 5 timed reps; upstream ranker/I/O excluded)}} \\
+$C = 16 / 64 / 256$ ch. & Median $1.780 / 3.780 / 12.084$~ms/step (mean $1.81 / 3.81 / 12.10$); $561.71 / 264.56 / 82.76$~steps/s; peak RSS $27.3 / 27.7 / 28.2$~MB \\
+Model footprint & 102,342 parameters (0.409368 MB in FP32); 8-row multiscale memory tensor (7 history scales + 1 compatibility row) \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Execution environment and standalone replication archives}} \\
+Hardware / software & 13th Gen Intel Core i5-13400F, Windows 10; Python 3.11.15, PyTorch 2.8.0+cu129, NumPy 2.4.4 \\
+Replication archives & Primary 30-epoch archive \nolinkurl{RARE_IST_R1_30ep_Primary_20261206.zip} (SHA-256: \texttt{ca64a2107b1b1d64\allowbreak 3d18b4e72d45acab\allowbreak e992cf8610d91d37\allowbreak 9f850eaf34373e8f}; 0.56~MB, 26 files), outcome archive \nolinkurl{RARE_R1_outcome_data.zip} (SHA-256: \texttt{578bc5c2...69fd8a2c}, Fig.~7 and Table~S16), plus base compact-budget archive \nolinkurl{RARE_IST_R1_Replication_Package_20261204.zip} (\texttt{e89a5d7c...909cea84}) and addendum \nolinkurl{RARE_IST_R1_Addendum_20261205.zip} (\texttt{79ef028f...b9da9d6f}), archived under \url{https://github.com/frederesa7-boop/rare}. Raw datasets and third-party detector code must be obtained from original providers. \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}\raggedright\scriptsize
+\textbf{Reproducibility and audit boundary.} Running \texttt{python -B -X utf8 verify\_30ep\_primary.py} inside \nolinkurl{RARE_IST_R1_30ep_Primary_20261206.zip} checks 25 internal SHA-256 digests, all six SWaT Table~S10A rows and all 352 cells of the 30-epoch 16-cost grid (max deviation $1.42\times 10^{-16}$) alongside the Table~S1, Table~5, and Experiment~E CSVs; \texttt{companion\_outcomes.py} inside \nolinkurl{RARE_R1_outcome_data.zip} regenerates Figure~7 and all numerical entries of Table~S16. The companion base archive (\texttt{scripts/run\_all.py}, max dev.\ $9.44\times 10^{-16}$) and addendum (\texttt{scripts/verify\_addendum.py}) preserve the ten-rule ablation (Table~6, S6), RE1-OB factorial (Table~S8), deduplication sweep (Table~S15), compact 1--2~ep sensitivity (Table~S14), and archived three-system check directly from frozen summary outputs rather than rerunning raw-telemetry training.
+\end{table}
+
+\begin{table}[H]
+\caption{Held-out operating-level transfer with mixed-domain or software-only sources. Each method selects its level on the indicated number of other families. The lead count gives the number of positive-$\mu$ settings (out of 14) where Full exceeds all eight external baselines in mean utility on the specified targets.}
+\label{tab:s13_software_transfer}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}rllrrlrrl@{}}
+\toprule
+& & & \multicolumn{3}{c}{$\lambda=0.5,\ \mu=0.5$} & \multicolumn{3}{c}{$\lambda=1,\ \mu=0.5$} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Sources & Targets & Leads & Full & External & Method & Full & External & Method \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Primary replay}} \\
+8 & All nine & 11/14 & 0.0697 & 0.0359 & CUSUM & 0.0456 & 0.0130 & SC \\
+8 & Software six & 6/14 & 0.0571 & 0.0598 & CUSUM & 0.0405 & 0.0593 & CUSUM \\
+5 & Software six & 8/14 & 0.0612 & 0.0432 & CUSUM & 0.0351 & 0.0444 & CUSUM \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Source-aligned sensitivity replay}} \\
+8 & All nine & 12/14 & 0.0711 & 0.0185 & MTGFlow & 0.0445 & -0.0015 & ACI \\
+8 & Software six & 10/14 & 0.0725 & 0.0582 & D3R & 0.0545 & 0.0598 & CUSUM \\
+5 & Software six & 7/14 & 0.0778 & 0.0621 & MTGFlow & 0.0471 & 0.0663 & CUSUM \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\raggedright\scriptsize
+\emph{Note:} Both software rows score the identical six targets under the 30-epoch primary baselines (while the secondary source-aligned sensitivity block retains the archived compact-budget sensitivity replay); eight sources include three non-software families while five sources use only the other software families. The source-aligned sensitivity replay uses Nezha's 3-min injection window, LEMMA pod-mean scores and published targets, GAIA's original clock with gap resets, and the first post-injection step per PetShop issue (ranking distinct services by maximum metric score). Five-source selection and alternative outcomes are post hoc. At five-source $\lambda=1,\ \mu=0.5$ on the primary replay, Full beats CUSUM on 3/6 targets (RCAEval $+0.0922$ vs.\ $0$, GAIA $+0.0488$ vs.\ $0$, PetShop $+0.0057$ vs.\ $+0.0050$), trails on 2/6 (Eadro $+0.0969$ vs.\ $+0.2615$, DejaVu $-0.0327$ vs.\ $0$), and ties on Nezha ($0$ vs.\ $0$); CUSUM is completely silent on 4/6 targets over common scorable steps, and Eadro ($0.40$~h normal test) accounts for $98.1\%$ of CUSUM's own six-family utility sum ($0.2615/0.2664$).
+\end{table}
+
+\begin{table}[H]
+\caption{Full nine-family neural training-budget comparison: 30-epoch early-stopping primary baselines (\texttt{TranAD}, \texttt{MTGFlow}, \texttt{D3R}; 150/150 fits across all 50 pools, $\mathrm{max\_epochs}=30$, $\mathrm{patience}=5$ on held-out FIT-tail validation; checkpointing from epoch~2 for TranAD) versus compact fixed training budgets (TranAD 2~ep; MTGFlow and D3R 1~ep; seed~1).}
+\label{tab:s14_neural_budget}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{0.98}
+\textbf{Panel A:} Macro nine-family LOFO utility under the 30-epoch primary baselines (30ep) vs.\ compact budgets (comp: 1--2~ep; TranAD also reports 30-epoch utility evaluated at fixed compact-budget $\alpha$, fix30).\\[2pt]
+\begin{tabular}{@{}cccllccc@{}}
+\toprule
+$\lambda$ & $\mu$ & Full (Rk) & Best ext.\ (30ep$\to$comp) & $\Delta_{\mathrm{ext}}$ (30ep$\to$comp) & TranAD (30ep/fix30/comp) & MTGFlow (30ep$\to$comp) & D3R (30ep$\to$comp) \\
+\midrule
+0.5 & 0.00 & .1623 (1) & TranAD$\to$SPRT & +.0219$\to$+.0227 & .1404 / .1214 / .1364 & .1101$\to$.1196 & .1050$\to$.1110 \\
+0.5 & 0.10 & .1457 (1) & TranAD$\to$SPRT & +.0306$\to$+.0316 & .1150 / .0922 / .1026 & .0751$\to$.0833 & .0714$\to$.0843 \\
+0.5 & 0.30 & .1109 (1) & SPRT$\to$SPRT & +.0451$\to$+.0451 & .0650 / .0196 / .0320 & .0201$\to$.0379 & .0353$\to$.0382 \\
+\textbf{0.5} & \textbf{0.50} & \textbf{.0697} (1) & CUSUM$\to$CUSUM & \textbf{+.0338$\to$+.0338} & .0314 / .0151 / .0277 & $-$.0437$\to$$-$.0427 & $-$.0191$\to$$-$.0047 \\
+0.5 & 0.75 & .0236 (2) & CUSUM$\to$CUSUM & $-$.0005$\to$$-$.0005 & $-$.0299 / $-$.0473 / $-$.0219 & $-$.1093$\to$$-$.1045 & $-$.0606$\to$$-$.0641 \\
+0.5 & 1.00 & .0075 (3) & CUSUM$\to$CUSUM & $-$.0049$\to$$-$.0049 & $-$.0614 / $-$.0735 / $-$.0558 & $-$.0991$\to$$-$.0923 & $-$.0969$\to$$-$.0990 \\
+\midrule
+1.0 & 0.00 & .1030 (3) & SPRT$\to$TranAD & +.0382$\to$+.0285 & .0228 / .0118 / .0745 & $-$.0478$\to$$-$.0504 & $-$.0414$\to$$-$.0481 \\
+1.0 & 0.20 & .0774 (1) & BOCPD$\to$TranAD & +.0766$\to$+.0366 & $-$.0093 / $-$.0099 / .0408 & $-$.0851$\to$$-$.0863 & $-$.0788$\to$$-$.0851 \\
+1.0 & 0.30 & .0646 (1) & ACI$\to$TranAD & +.0648$\to$+.0422 & $-$.0075 / $-$.0344 / .0223 & $-$.1038$\to$$-$.1039 & $-$.0974$\to$$-$.1035 \\
+\textbf{1.0} & \textbf{0.50} & \textbf{.0456} (1) & SC$\to$SC & \textbf{+.0325$\to$+.0325} & $-$.0351 / $-$.0585 / $-$.0373 & $-$.1413$\to$$-$.1396 & $-$.0895$\to$$-$.1404 \\
+1.0 & 0.75 & .0156 (1) & ACI$\to$ACI & +.0171$\to$+.0171 & $-$.0708 / $-$.0852 / $-$.0507 & $-$.1315$\to$$-$.1260 & $-$.1276$\to$$-$.1327 \\
+1.0 & 1.00 & $-$.0031 (3) & SC$\to$SC & $-$.0090$\to$$-$.0090 & $-$.1065 / $-$.1074 / $-$.0888 & $-$.1698$\to$$-$.1622 & $-$.1659$\to$$-$.1705 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3.5pt}
+\textbf{Panel B:} Per-family held-out LOFO shifts (30ep primary $\to$ compact 1--2~ep) at $\mu=0.5$ ($\lambda=0.5$ and $\lambda=1.0$), showing stationary single-pool gains under 30-epoch training (WADI, Eadro, PetShop) offset by higher test normal firing consistent with overfitting under distribution shift (SWaT, LEMMA-RCA).\\[1.5pt]
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Family / stratum & Full ($0.5\,/\,1.0$) & TranAD ($\lambda{=}0.5$) & TranAD ($\lambda{=}1.0$) & MTGFlow ($\lambda{=}0.5$) & D3R ($\lambda{=}0.5$) \\
+\midrule
+RCAEval & $+0.1463$ / $+0.1204$ & $+0.1011$${\to}$$+0.0970$ & $+0.0184$${\to}$$+0.0399$ & $+0.0488$${\to}$$+0.0412$ & $+0.1166$${\to}$$+0.1034$ \\
+WADI & $+0.1935$ / $+0.1560$ & \textbf{+0.2146}${\to}$$+0.0818$ & \textbf{+0.2496}${\to}$$+0.0783$ & $-0.0806$${\to}$$-0.0378$ & $-0.1031$${\to}$$-0.1034$ \\
+SWaT & $-0.0875$ / $-0.0939$ & $-0.3103$${\to}$$-0.1132$ & $-0.6803$${\to}$$-0.2992$ & $-0.3012$${\to}$$-0.3247$ & $-0.2683$${\to}$$-0.2805$ \\
+Nezha & $+0.0000$ / $+0.0000$ & $+0.0000$${\to}$$+0.0000$ & $+0.0000$${\to}$$+0.0000$ & $+0.0000$${\to}$$+0.0000$ & $+0.0000$${\to}$$+0.0000$ \\
+PetShop & $+0.0128$ / $+0.0150$ & $+0.0040$${\to}$$-0.2039$ & $-0.0192$${\to}$$-0.2102$ & $-0.1306$${\to}$$-0.1279$ & $-0.1209$${\to}$$+0.0333$ \\
+Eadro & $+0.1261$ / $+0.0969$ & $+0.1141$${\to}$$+0.0582$ & \textbf{+0.1159}${\to}$$+0.0557$ & $+0.1264$${\to}$$+0.1285$ & $+0.1319$${\to}$$+0.1337$ \\
+DejaVu & $-0.0178$ / $-0.0108$ & $+0.0000$${\to}$$+0.0000$ & $+0.0000$${\to}$$+0.0000$ & $+0.0000$${\to}$$-0.0068$ & $+0.0000$${\to}$$+0.0000$ \\
+LEMMA-RCA & $+0.1789$ / $+0.1052$ & $+0.1589$${\to}$$+0.3296$ & $+0.0000$${\to}$$+0.0000$ & $-0.0557$${\to}$$-0.0570$ & $+0.0716$${\to}$$+0.0716$ \\
+GAIA & $+0.0752$ / $+0.0215$ & $+0.0000$${\to}$$+0.0000$ & $+0.0000$${\to}$$+0.0000$ & $+0.0000$${\to}$$+0.0000$ & $+0.0000$${\to}$$+0.0000$ \\
+\midrule
+\textit{Strict-4 mean} & $+0.0631$ / $+0.0456$ & $+0.0014$${\to}$$+0.0164$ & $-0.1031$${\to}$$-0.0453$ & $-0.0833$${\to}$$-0.0803$ & $-0.0637$${\to}$$-0.0701$ \\
+\textit{Software-6 ($8{\to}6$)} & $+0.0571$ / $+0.0405$ & $+0.0365$${\to}$$-0.0081$ & $+0.0192$${\to}$$-0.0191$ & $+0.0074$${\to}$$+0.0058$ & $+0.0213$${\to}$$+0.0451$ \\
+\textbf{Macro-9 mean} & \textbf{+0.0697 / +0.0456} & $+0.0314$${\to}$$+0.0277$ & $-0.0351$${\to}$$-0.0373$ & $-0.0437$${\to}$$-0.0427$ & $-0.0191$${\to}$$-0.0047$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\raggedright\scriptsize
+\emph{Note:} Relative to compact 1--2~ep fits, 30-epoch early stopping lowered validation loss on 50/50 pools for TranAD (median $0.174\times$ of ep~2 MSE) and D3R (median $0.278\times$ of ep~1 loss), and on 46/50 for MTGFlow. Against epoch~1 of the same CUDA run, MTGFlow improved on 45/50 pools (36/50 early-stopped, median best epoch 21.5). Both budgets yield the identical macro lead counts for Full across the 16-cost grid and $\mu=0.5$ sweep: 13/16 (11/14 for $\mu>0$) LOFO wins vs.\ 8 externals (rank 1/11 in 12/16), 16/16 (14/14 for $\mu>0$) own-envelope wins, 48/61 LOFO and 34/61 own-envelope wins at $\mu=0.5$, and 44/61 LOFO at $\mu=0$ (22/61 own-envelope at 30-epoch vs.\ 21/61 under compact budgets). At $\mu=0.3$, the LOFO count fell from 41/61 to 40/61 at $\lambda=0.15$. Bold values in Panel~B mark per-family 30-epoch TranAD leads over Full that reverse under compact budgets: on WADI, 30-epoch TranAD beats Full in 13/16 re-selected LOFO cells (11/16 fixed $\alpha$); on Eadro/SN, 30-epoch TranAD overtakes Full at $\lambda=1,\mu=0.5$ ($+0.1159$ vs.\ $+0.0969$). Conversely, 30-epoch training on non-stationary pools sharply increased test normal FPR on SWaT ($37.2\%\to 75.4\%$ at compact LOFO $\alpha$; $81.3\%$ at $\alpha=0.0525$) and LEMMA-RCA ($30.1\%\to 78.2\%$), lowering own-envelope TranAD across all 16/16 macro cells and widening Full's LOFO margin at $\lambda=1,\ \mu\le 0.3$.
+\end{table}
+
+\begin{table}[H]
+\caption{Post-hoc five-minute ordered Top-3 deduplication sensitivity at the primary setting ($W=300$~s, $\lambda=1.0$, $\mu=0.5$) on frozen upstream rankings and frozen LOFO actions. Primary-7 is the intersection of families with official fault incident IDs and verified physical clocks (834 incidents, 459.58 normal hours across 420 normal recordings); DejaVu and LEMMA-RCA are reported separately.}
+\label{tab:s15_dedup_control}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.00}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Normal notifs / h} & \multicolumn{2}{c}{Wrong / inc.} & \multicolumn{2}{c}{EDR@3 (\%)} & \multicolumn{2}{c}{Opp.\ ret.\ (\%)} & \multicolumn{2}{c}{$T_3$ ($H{=}10$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+Family (Inc.\ / Norm.\ h) & AF & Full & AF & Full & AF & Full & AF & Full & AF & Full \\
+\midrule
+RCAEval (410 / 22.79~h) & 504.47 & 55.37 & 4.18 & 2.55 & 68.58 & 59.28 & 98.07 & 84.77 & 8.91 & 9.52 \\
+WADI (12 / 45.10~h)     &  63.77 & 14.08 & 8.50 & 1.94 & 75.00 & 50.00 & 90.00 & 60.00 & 5.58 & 7.69 \\
+SWaT (25 / 109.71~h)    & 157.15 & 11.35 & 16.41 & 3.88 & 73.33 & 35.56 & 98.21 & 47.62 & 5.99 & 8.59 \\
+Nezha (48 / 16.00~h)    &  20.19 &  0.00 & 0.90 & 0.00 & 45.83 &  0.00 & 100.00 &  0.00 & 6.03 & 10.00 \\
+PetShop (48 / 71.50~h)  &  12.00 &  0.07 & 2.17 & 1.33 & 43.75 & 31.25 & 100.00 & 71.43 & 5.69 & 6.91 \\
+Eadro (36 / 0.40~h)     & 1,906.18 &  8.74 & 7.22 & 0.01 & 73.61 & 26.85 & 89.83 & 32.77 & 7.21 & 8.32 \\
+GAIA (255 / 194.08~h)   &  12.25 &  0.29 & 1.17 & 0.03 & 45.49 &  7.06 & 97.89 & 15.19 & 7.08 & 9.46 \\
+\midrule
+\textbf{Primary-7 mean} (834 / 459.58~h) & \textbf{382.29} & \textbf{12.84} & \textbf{5.79} & \textbf{1.39} & \textbf{60.80} & \textbf{30.00} & \textbf{96.29} & \textbf{44.54} & \textbf{6.64} & \textbf{8.64} \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Isolated non-primary panels (not pooled into Primary-7)}} \\
+DejaVu$^\dagger$ (42 inc.\ / 340 steps) & 933.8/1k$^\dagger$ & 11.8/1k$^\dagger$ & 20.71 & 0.11 & 27.38 & 0.00 & 100.00 & 0.00 & 8.00 & 10.00 \\
+LEMMA-RCA (376 sympt.\ / 56.33~h) & 178.00 & 32.71 & 3.31 & 0.12 & 61.17 & 40.16 & 86.79 & 56.98 & 4.47 & 6.98 \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\raggedright\scriptsize
+\emph{Note:} The seven-family panel uses official incident IDs. GAIA has 255 official incidents versus 228 contiguous fault runs in Table~S16, and SWaT has 25 versus 24. For the same GAIA Full actions before deduplication ($\lambda=\mu=0.5$), EDR@3 is 14.97\% by official ID and 13.16\% by run. Both policies use the same pre-specified rule, suppressing identical ordered Top-3 lists emitted within the preceding 300~s (PetShop $\Delta t=300$~s). AF denotes Always-Fire. EDR@3 is the share of official incidents with at least one correct notification. Opp.\ ret.\ restricts that denominator to upstream-hittable incidents. The primary means weight families equally. $^\dagger$DejaVu uses a relative axis without physical hours (5-step window; rate per 1,000 steps). Engineer hours and ticket volumes were not observed. \emph{Archived sweep \& matched-burden details:} Full multi-window sensitivity ($W\in\{0,60,300,900\}$~s at $\lambda\in\{0.5,1.0\}$; at $\lambda=1$, five-minute deduplication alone lowers AF's wrong notifications per incident from $38.07$ to $5.79$, accounting for $88.0\%$ of the total drop to $1.39$ with Full) and leakage-free matched-burden LOFO checks (\textbf{0/7 held-out families matched}, all saturating at $W^*=900$~s) are archived in the addendum ZIP at \texttt{data/dedup\_control/window\_sensitivity\_table.csv} and \texttt{data/dedup\_control/matched\_burden\_lofo\_folds.csv}.
+\end{table}
+
+\input{table_s16_companion_outcomes}
+
+\needspace{4\baselineskip}
+\section{Reproducibility Locator for Archived Secondary Matrices}
+\label{sec:s8_locator}
+
+{\footnotesize Secondary full matrices (retaining all participating methods and wins/losses without omission) are archived as clean-room verified CSVs across four standalone archives: \textbf{30ep ZIP} = \nolinkurl{RARE_IST_R1_30ep_Primary_20261206.zip} (SHA-256 \texttt{ca64a210...34373e8f}), \textbf{Outcome ZIP} = \nolinkurl{RARE_R1_outcome_data.zip} (SHA-256 \texttt{578bc5c2...69fd8a2c}, Fig.~7 and Table~S16), \textbf{Base ZIP} = \nolinkurl{RARE_IST_R1_Replication_Package_20261204.zip} (\texttt{e89a5d7c...909cea84}; 10-rule, WADI, compact 1--2~ep baseline), and \textbf{Addendum ZIP} = \nolinkurl{RARE_IST_R1_Addendum_20261205.zip} (\texttt{79ef028f...b9da9d6f}; RE1-OB factorial, dedup sweep, 3-system check, 30-epoch fit ledger; in \texttt{verify\_addendum.py}, SWaT dual-cost and 3-system labels retain pre-compaction names \texttt{Table~S10 Panel~C} and \texttt{Table~S16}).}\par
+
+\vspace{1pt}
+{\fontsize{6.3pt}{7.2pt}\selectfont%
+\setlength{\tabcolsep}{2.1pt}%
+\renewcommand{\arraystretch}{0.86}%
+\noindent\begin{tabularx}{\linewidth}{@{}P{0.22\linewidth}P{0.08\linewidth}P{0.31\linewidth}Y@{}}
+\toprule
+Archived matrix / analysis & Archive & Internal ZIP path & Exact filter predicate \& scope \\
+\midrule
+30-epoch paired Wilcoxon \& Holm blocks (all 8 $\mu$ values) & 30ep ZIP & \texttt{data/stats\_pairs\_30ep.csv} & \texttt{protocol in \{'leave\_one\_family', 'own\_envelope'\}} across all 8 $\mu\in[0,1]$ and 8 external baselines \\
+30-epoch own-envelope \& $\mu=0$ per-family and stratum matrices & 30ep ZIP & \texttt{data/revised\_per\_family\_\allowbreak matrix\_30ep.csv}; \texttt{revised\_stratifications\_30ep.csv} & \texttt{protocol in \{'leave\_one\_family', 'own\_envelope'\}}, \texttt{mu in \{0, 0.3, 0.5, 1\}}, all 11 policies and 4 strata \\
+30-epoch reliability matrices \& full 10-metric Kendall $\tau_b$ & 30ep ZIP & \texttt{data/revised\_general\_metrics\_\allowbreak macro\_30ep.csv}; \texttt{...\_kendall\_30ep.csv} & All 12 policies across \texttt{leave\_one\_family}, \texttt{own\_envelope}, and \texttt{fixed\_alpha\_0.0525}; raw \& oriented $\tau_b$ \\
+30-epoch 16-cost dual-industrial \& SWaT 7-view matrices & 30ep ZIP & \texttt{data/TRANSFER\_SUMMARY\_30ep.csv}; \texttt{swat\_dual\_cost\_30ep.csv} & All 16 $(\lambda,\mu)$ WADI+SWaT vs.\ 8-source transfers; all 7 SWaT views \& 3 groupings at $\mu=0.5$ \\
+Zero-overlap software screening (Exathlon \& Murphy) & 30ep ZIP & \texttt{data/exp\_e\_screening/\allowbreak SCREENING\_TABLE\_E.csv}; \texttt{PROTOCOL\_E\_TERMINATION\_SEAL.json} & Pre-scoring screening audit ($N_{\mathrm{new\_pub}}=0$: Exathlon lacks entity labels; all 68 Murphy runs inject at 10~s, 0 pure-normal runs) \\
+WADI six-run integer firing audit \& joint rule selection & Base ZIP & \texttt{data/frozen\_curves/wadi\_local\_6run\_\allowbreak integer\_audit.csv}; \texttt{reference\_targets/\allowbreak JOINT\_SUMMARY.csv} & \texttt{panel=='COMMON\_VALID'} ($\alpha\in\{0.03396, 0.05251\}$, 3 seeds); 16-cost source-side joint rule selection (0W/6T/8L) \\
+Multi-window deduplication sweep \& matched-burden LOFO folds & Addendum ZIP & \texttt{data/dedup\_control/window\_sensitivity\_\allowbreak table.csv}; \texttt{matched\_burden\_lofo\_folds.csv} & \texttt{window\_s in \{0, 60, 300, 900\}} across all 5 strata; all 7 matched-burden folds (\texttt{matched==False}) \\
+Archived 3-system external check \& DejaVu-B CI & Addendum ZIP & \texttt{data/exp\_b\_inference/\allowbreak external\_primary\_confirmatory\_summary.csv}; \texttt{...\_per\_system\_pairs.csv}; \texttt{...\_dejavu\_b\_153\_ci.csv} & Prespecified 3-system check (\texttt{PRIMARY\_N\_SYS\_3\_SW6}: Full $-0.0465$ vs.\ CUSUM $-0.0701$, $\Delta=+0.0236$, $p=0.75$, $n=3$; both $<0$ vs.\ Always-Hold) and DejaVu-B 153-incident CI \\
+30-epoch step/event curves \& full 16-cost strict Top-1 grid & Outcome ZIP & \texttt{revised\_companion\_event\_curves.csv}; \texttt{revised\_top1\_operating\_curves.csv}; \texttt{strict\_top1\_grid.csv} & 3,672 frozen 30-epoch operating points (column-index tie-breaking) and full 16-cost $\times$ 9-method $\times$ 2-protocol strict Top-1 matrix plus paired Wilcoxon table \\
+\bottomrule
+\end{tabularx}\par}
+
+\end{document}

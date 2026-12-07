@@ -1,0 +1,46 @@
+\begin{table*}[pos=!t,width=\textwidth]
+\centering
+\caption{Display reliability and general detection/diagnosis metrics across the nine benchmark families at held-out LOFO operating points ($\mu=0.5$, 30-epoch early-stopping neural baselines). Always-Fire exposes every upstream Top-3 without gating. Bold marks the best value among active gating policies (excluding Always-Fire) in each block.}
+\label{tab:reliability_general}
+\tablebodyfont
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{0.91}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+Policy & $U_3$ & JDR & WFR & COV & DP (\%) & $\mathrm{FPR}_{\mathcal N}$ (\%) & Pt.\ F1 & Ev.\ Rec. & EDR@3 & $T_3\ (H{=}10)$ \\
+\midrule
+\multicolumn{11}{l}{\textit{Panel A: Held-out LOFO operating points ($\lambda=0.5,\ \mu=0.5$)}} \\
+\textit{Always-Fire (ungated)} & -0.4191 & 0.387 & 0.613 & 1.000 & 38.5 & 100.0 & 0.424 & 1.000 & 0.601 & 5.61 \\
+\textbf{Full (2-of-3)} & \textbf{0.0697} & 0.175 & 0.135 & 0.309 & 57.7$^{(8)}$ & 7.5 & 0.285 & 0.544 & 0.338 & 7.91 \\
+$H\!\wedge\!G$ & 0.0533 & 0.190 & 0.195 & 0.385 & 53.1 & 7.9 & 0.329 & 0.603 & 0.373 & 7.64 \\
+$H\!\wedge\!(G\!\vee\!L)$ & 0.0531 & 0.190 & 0.195 & 0.386 & 53.0 & 7.9 & 0.329 & 0.605 & 0.373 & 7.63 \\
+TranAD & 0.0314 & 0.234 & 0.208 & 0.442 & 52.7$^{(6)}$ & 19.8 & 0.291 & 0.506 & 0.386 & 7.51 \\
+Domain-BOCPD & 0.0263 & 0.194 & 0.184 & 0.378 & 54.6$^{(6)}$ & 15.1 & 0.290 & 0.442 & 0.316 & 7.72 \\
+MTGFlow & -0.0437 & 0.210 & 0.267 & 0.477 & 48.6$^{(6)}$ & 24.0 & 0.290 & 0.492 & 0.334 & 7.64 \\
+D3R & -0.0191 & \textbf{0.254} & 0.272 & 0.526 & 50.4$^{(6)}$ & 27.4 & 0.311 & 0.554 & \textbf{0.393} & \textbf{7.14} \\
+ACI & -0.0006 & 0.003 & 0.005 & 0.008 & 44.2$^{(8)}$ & \textbf{0.2} & 0.015 & 0.235 & 0.123 & 9.53 \\
+CUSUM & 0.0359 & 0.113 & 0.047 & 0.160 & \textbf{71.6}$^{(6)}$ & 10.8 & 0.110 & 0.327 & 0.236 & 8.34 \\
+Split-conformal & -0.0261 & 0.110 & 0.152 & 0.262 & 43.1$^{(7)}$ & 12.1 & 0.225 & 0.446 & 0.224 & 8.56 \\
+SPRT & -0.0233 & 0.146 & 0.207 & 0.352 & 44.5 & 13.1 & \textbf{0.341} & \textbf{0.655} & 0.376 & 7.84 \\
+\midrule
+\multicolumn{11}{l}{\textit{Panel B: Held-out LOFO operating points ($\lambda=1.0,\ \mu=0.5$)}} \\
+\textit{Always-Fire (ungated)} & -0.9191 & 0.387 & 0.613 & 1.000 & 38.5 & 100.0 & 0.424 & 1.000 & 0.601 & 5.61 \\
+\textbf{Full (2-of-3)} & \textbf{0.0456} & 0.143 & 0.113 & 0.256 & 58.3$^{(8)}$ & 4.1 & \textbf{0.264} & 0.474 & 0.289 & 8.32 \\
+$H\!\wedge\!G$ & 0.0256 & 0.104 & 0.088 & 0.192 & 59.3$^{(8)}$ & 3.5 & 0.185 & 0.360 & 0.221 & 8.52 \\
+$H\!\wedge\!(G\!\vee\!L)$ & 0.0307 & 0.100 & 0.082 & 0.183 & 59.2$^{(8)}$ & 2.8 & 0.187 & 0.347 & 0.202 & 8.64 \\
+TranAD & -0.0351 & 0.126 & 0.143 & 0.269 & 49.8$^{(5)}$ & 9.0 & 0.201 & 0.359 & 0.261 & 8.56 \\
+Domain-BOCPD & -0.0415 & \textbf{0.179} & 0.142 & 0.320 & 57.4$^{(6)}$ & 14.9 & 0.233 & 0.368 & 0.293 & \textbf{7.95} \\
+MTGFlow & -0.1413 & 0.176 & 0.187 & 0.363 & 52.7$^{(5)}$ & 22.3 & 0.208 & 0.381 & 0.286 & 8.13 \\
+D3R & -0.0895 & 0.125 & 0.153 & 0.279 & 52.9$^{(4)}$ & 13.8 & 0.151 & 0.304 & 0.241 & 8.48 \\
+ACI & -0.0008 & 0.002 & 0.003 & 0.005 & 44.3$^{(8)}$ & \textbf{0.2} & 0.010 & 0.227 & 0.122 & 9.55 \\
+CUSUM & -0.0180 & 0.113 & 0.047 & 0.160 & \textbf{71.6}$^{(6)}$ & 10.8 & 0.110 & 0.327 & 0.236 & 8.34 \\
+Split-conformal & 0.0130 & 0.061 & 0.075 & 0.136 & 54.3$^{(5)}$ & 1.0 & 0.174 & 0.259 & 0.146 & 9.12 \\
+SPRT & -0.0841 & 0.086 & 0.108 & 0.194 & 44.3 & 11.6 & 0.178 & \textbf{0.575} & \textbf{0.326} & 8.31 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+$\mathrm{COV}=\mathrm{JDR}+\mathrm{WFR}$ is fault-period display coverage ($\mathrm{Hold}=1-\mathrm{COV}$); DP pools fault-period displays within each family and seed before macro averaging ($\mathrm{JDR}/\mathrm{COV}$ on equal unit weights; Always-Fire unit-weighted JDR $0.387$ vs.\ pooled DP $38.5\%$ across nine families and $38.6\%$ across the eight families where Full fires, excluding silent Nezha; superscript gives firing family count when $<9$). Pt.\ F1 is pointwise fault-step F1; Ev.\ Rec.\ and EDR@3 count contiguous fault runs, with EDR@3 requiring a correct Top-3; $T_3\ (H{=}10)$ is censored first-correct Top-3 delay in steps (lower is faster). Fixed-$\alpha$ reliability and Kendall $\tau_b$ appear in Supplementary Table~S5 (full matrices in replication archive).
+\end{minipage}
+\end{table*}

@@ -1,0 +1,101 @@
+{
+  "package_name": "RARE_IST_R1_Replication_Package_20261204",
+  "manuscript_id": "INFSOF-D-26-01972",
+  "revision_tag": "R1-2026-12-04-frozen",
+  "prior_public_commit_superseded": "19d43f0850b3e9b33a45216d2f9c7de98e7c6409",
+  "vote_rule": "same-alpha 2-of-3",
+  "local_window": 512,
+  "alphas": [
+    0.002,
+    0.0024868103,
+    0.0030921128,
+    0.0038447489,
+    0.0047805807,
+    0.0059441986,
+    0.0073910472,
+    0.0091900662,
+    0.0114269757,
+    0.0142083605,
+    0.0176667486,
+    0.0219669263,
+    0.0273137894,
+    0.0339621066,
+    0.0422286584,
+    0.0525073315,
+    0.0652878866,
+    0.0811792948,
+    0.1009387536,
+    0.1255077665,
+    0.1560570038,
+    0.1940420829,
+    0.2412729261,
+    0.3
+  ],
+  "focus_alpha": 0.0525073315,
+  "historical_seeds": ["42", "43", "44"],
+  "primary_lambda": [0.5, 1.0],
+  "registered_mu": [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0],
+  "wide_lambda_grid": {
+    "min": 0.0,
+    "max": 3.0,
+    "step": 0.05,
+    "count": 61
+  },
+  "families": [
+    "RCAEval",
+    "WADI",
+    "SWaT",
+    "Nezha",
+    "PetShop",
+    "Eadro",
+    "DejaVu",
+    "LEMMA",
+    "GAIA"
+  ],
+  "strict4_families": ["RCAEval", "WADI", "SWaT", "Nezha"],
+  "offline5_families": ["PetShop", "Eadro", "DejaVu", "LEMMA", "GAIA"],
+  "software_families": ["RCAEval", "Nezha", "PetShop", "Eadro", "DejaVu", "GAIA"],
+  "branches": ["Full", "H&G", "H&(G|L)"],
+  "external_baselines": [
+    "TranAD",
+    "Domain-BOCPD",
+    "MTGFlow",
+    "D3R",
+    "ACI",
+    "CUSUM",
+    "Split-conformal",
+    "SPRT"
+  ],
+  "deterministic_methods": [
+    "TranAD",
+    "Domain-BOCPD",
+    "MTGFlow",
+    "D3R",
+    "CUSUM"
+  ],
+  "ablation_rules_10": [
+    "Full",
+    "H&G",
+    "H&L",
+    "G&L",
+    "H&(G|L)",
+    "H-only",
+    "G-only",
+    "L-only",
+    "OR",
+    "AND"
+  ],
+  "tie_tolerance": 1e-12,
+  "tie_break_rule": "Within 1e-12 of max utility, pick lowest FPR_N, then smallest alpha index. Own-envelope optimizes each seed separately then averages seeds equally within family; LOFO averages seeds within family first, selects single alpha on equal-weighted source families, and evaluates target without zero-clipping.",
+  "bootstrap": {
+    "n_resamples": 10000,
+    "seed_formula": "20260819 + 2*j + i (j in 0..7 external order, i in 0..1 lambda order; sorted family order)"
+  },
+  "re1ob_matched_fpr_targets": [0.01, 0.02, 0.05, 0.1],
+  "sensitivity_bundle_16_all5_replacements": {
+    "Nezha": "Nezha_3min_dual",
+    "LEMMA": "LEMMA_pod_mean_pub_target",
+    "GAIA": "GAIA_D7_real_clock_reset",
+    "PetShop": "PetShop_row2_node_max"
+  }
+}

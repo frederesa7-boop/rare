@@ -1,0 +1,9 @@
+# Locked Python dependencies verified for clean-room R1 package execution
+# Tested with Python 3.11.15 (64-bit, Windows 10)
+# No PyTorch, CUDA, matplotlib, or external repository packages are required.
+numpy==2.4.3
+pandas==2.3.3
+scipy==1.17.1
+python-dateutil==4.0.0
+pytz==2026.6
+tzdata==2026.6

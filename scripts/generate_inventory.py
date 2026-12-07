@@ -1,104 +1,65 @@
 #!/usr/bin/env python3
+"""Deterministically generate FILE_INVENTORY.csv and SHA256SUMS.txt at repository root."""
+
 from __future__ import annotations
 
-import argparse
 import csv
 import hashlib
-import io
-import json
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
-RUNTIME_EXCLUDED_DIRS = {
-    ".git",
-    ".mypy_cache",
-    ".pytest_cache",
-    ".ruff_cache",
-    ".test-work",
-    "__pycache__",
-}
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SELF_GENERATED = {"FILE_INVENTORY.csv", "SHA256SUMS.txt"}
+EXCLUDED_DIRS = {".git", "__pycache__", ".pytest_cache", ".venv", "venv"}
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
     with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+        while chunk := handle.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
 
 
-def files_excluding(excluded: set[Path]) -> list[Path]:
-    normalized = {path.resolve(strict=False) for path in excluded}
-    files = [
-        path
-        for path in ROOT.rglob("*")
-        if path.is_file()
-        and not (set(path.relative_to(ROOT).parts) & RUNTIME_EXCLUDED_DIRS)
-        and path.resolve(strict=False) not in normalized
-    ]
-    return sorted(files, key=lambda path: path.relative_to(ROOT).as_posix())
-
-
-def write_inventory(path: Path, excluded: set[Path]) -> int:
-    rows = []
-    for source in files_excluding(excluded):
-        rows.append(
-            {
-                "path": source.relative_to(ROOT).as_posix(),
-                "bytes": source.stat().st_size,
-                "sha256": sha256(source),
-            }
-        )
-    buffer = io.StringIO(newline="")
-    writer = csv.DictWriter(buffer, fieldnames=("path", "bytes", "sha256"), lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(rows)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(buffer.getvalue(), encoding="utf-8", newline="")
-    return len(rows)
-
-
-def write_checksums(
-    path: Path,
-    excluded: set[Path],
-    included: set[Path] | None = None,
-) -> int:
-    sources = set(files_excluding(excluded))
-    sources.update(
-        source
-        for source in (included or set())
-        if source.is_file() and source.resolve(strict=False) not in {
-            item.resolve(strict=False) for item in excluded
-        }
-    )
-    lines = [
-        f"{sha256(source)}  {source.relative_to(ROOT).as_posix()}"
-        for source in sorted(sources, key=lambda item: item.relative_to(ROOT).as_posix())
-    ]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="")
-    return len(lines)
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate deterministic PACE file and SHA-256 inventories")
-    parser.add_argument("--inventory", type=Path, default=ROOT / "FILE_INVENTORY.csv")
-    parser.add_argument("--checksums", type=Path, default=ROOT / "SHA256SUMS.txt")
-    args = parser.parse_args()
-    inventory = args.inventory.resolve(strict=False)
-    checksums = args.checksums.resolve(strict=False)
-    count = write_inventory(inventory, {inventory, checksums})
-    checksum_count = write_checksums(checksums, {checksums}, {inventory})
-    payload = {
-        "inventory": inventory.relative_to(ROOT).as_posix(),
-        "inventory_rows": count,
-        "checksums": checksums.relative_to(ROOT).as_posix(),
-        "checksum_rows": checksum_count,
+def classify(rel_posix: str) -> str:
+    top = rel_posix.split("/", 1)[0]
+    mapping = {
+        "replication_archives": "replication_archive",
+        "src": "source_code",
+        "experiments": "experiment_code",
+        "scripts": "cli_script",
+        "configs": "configuration",
+        "tests": "test_suite",
+        "docs": "documentation",
+        "paper": "manuscript_asset",
+        "third_party": "third_party_provenance",
     }
-    print(json.dumps(payload, sort_keys=True))
-    return 0
+    return mapping.get(top, "root_metadata")
+
+
+def main() -> None:
+    entries = []
+    for path in sorted(REPO_ROOT.rglob("*")):
+        if not path.is_file():
+            continue
+        if any(part in EXCLUDED_DIRS for part in path.parts):
+            continue
+        rel = path.relative_to(REPO_ROOT).as_posix()
+        if rel in SELF_GENERATED:
+            continue
+        entries.append((rel, classify(rel), path.stat().st_size, sha256_file(path)))
+
+    inv_path = REPO_ROOT / "FILE_INVENTORY.csv"
+    with inv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["path", "category", "bytes", "sha256"])
+        writer.writerows(entries)
+
+    sums_path = REPO_ROOT / "SHA256SUMS.txt"
+    sums_lines = [f"{sha}  {rel}" for rel, _, _, sha in entries]
+    sums_path.write_text("\n".join(sums_lines) + "\n", encoding="utf-8")
+    print(f"Wrote {len(entries)} entries to FILE_INVENTORY.csv and SHA256SUMS.txt")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

@@ -1,0 +1,78 @@
+\section{Threats to validity}
+\label{sec:threats}
+
+\subsection{Construct validity}
+
+Two-Cost Net Diagnostic Utility applies linear prices to normal firing
+($\lambda$) and wrong fault displays ($\mu$), encoding operator preferences
+over conditional rates with distinct denominators ($|\N|$ vs.\ $|\E|$) rather
+than direct conversions to engineer minutes or ticket load. Pointwise Top-3
+membership tests agreement with benchmark root or symptom labels at each step,
+whereas event recall, conditional display precision, and first-correct delay
+capture complementary dimensions (Table~\ref{tab:reliability_general};
+Supplementary Table~S5). Claims of reduced operator cognitive load or faster
+MTTR require prospective human-in-the-loop field studies.
+
+\subsection{Internal validity}
+
+Along each unit's replay axis, RARE consumes only current and past data (past
+Historical context and a Local threshold computed before inserting the current
+finite score), and labels join only after the 24-level action grid is frozen.
+Within each paired view, all policies share the exact upstream Top-3 hits and
+disjoint physical fitting, calibration, and test segments
+(Table~\ref{tab:ranker_scope}; Supplementary Table~S11). The replication
+archives verify all reported summaries from frozen low-level curves, whereas
+raw-telemetry end-to-end replay requires acquiring third-party datasets and
+retraining unredistributed checkpoints.
+
+Two structural threats remain explicit. First, the fixed 2-of-3 quorum,
+512-step buffer, and 24-level grid were inspected on available benchmarks
+before final lock; LOFO eliminates target-family $\alpha$ tuning without
+removing prior structural design exposure. Second, on RCAEval, primary neural
+detectors share multi-donor fitting histories whereas RARE's Historical branch
+fits locally. On RE1-OB, equal FIT/CAL budgets at transferred $\mu=0.5$ levels (native warmup) favored Full in all four cells (95\% CIs $>0$ in SS, LS, LL; crossing zero in SL); reversing transferred-level ordering at both primary prices required combining target-local calibration with MTGFlow's $>4\times$ larger multi-donor fit against matched-length shared-fit RARE (Fig.~\ref{fig:reliability_calibration}b; Table~S8 gives warmup, 56-case leave-one-pool-out, and fixed-vote checks).
+
+\subsection{External validity}
+
+The nine families do not exhaust production architectures, incident types, or
+alerting workflows, and RARE requires an upstream ranker exporting
+time-indexed per-candidate evidence aligned with its ranking; black-box
+ordered lists without coordinate evidence are outside scope.
+
+Only four families (RCAEval, WADI, SWaT, Nezha) verify pre-test normal history
+on the original recording clock (Table~\ref{tab:ranker_scope}; Supplementary
+Table~S11). The other five are controlled offline or relative-time replays:
+Eadro's normal sessions and $42/48$ PetShop load-matched normal sessions
+postdate test issues, DejaVu A2 lacks a verified acquisition clock, LEMMA-RCA
+uses relative-time symptom targets, and GAIA concatenates full-visibility
+segments with statistical exporters (BARO, N-Sigma). Replay-axis non-anticipation
+therefore does not establish prospective pre-deployment availability;
+Table~\ref{tab:revised_families} and Supplementary Table~S4 report Strict-4
+and Offline-5 separately. Moreover, LOFO transfers only scalar $\alpha$
+conditional on target reference data: restricting sources to WADI+SWaT cuts
+Full's positive-$\mu$ lead on the other seven targets from 8/14 to 4/14, and
+on Software-6 switching to five software sources changes the $\lambda=0.5$
+ordering while leaving CUSUM ahead at $\lambda=1$ (Supplementary Table~S13).
+In external audits, the prespecified three-system primary comparison (Full
+vs.\ CUSUM) stayed below Always-Hold (Supplementary Section~8), and screening
+two zero-publisher-overlap benchmarks (Exathlon, Murphy) excluded both before
+evaluation: Exathlon lacks entity-level root-cause labels, and all 68 Murphy
+runs inject faults at 10~s with no pure-normal histories.
+
+\subsection{Conclusion validity}
+
+Formal inference treats benchmark families ($n=9$) as the paired unit. Within
+each audited $\mu\in\{0,0.3,0.5\}$ and protocol, 10,000 paired bootstrap
+resamples and exact two-sided Wilcoxon signed-rank tests with Holm correction
+across 16 comparisons yield minimum adjusted $p$-values of $0.125$--$0.1875$
+(own-envelope) and $0.0625$--$0.625$ (LOFO; Supplementary Table~S1). With $n=9$
+nonzero differences, the exact minimum two-sided $p=2/2^9=0.003906$ imposes a
+hard lower bound of $16\times 2/2^9=0.0625>0.05$ on the first Holm step.
+Because LOFO folds also share seven of eight sources and multiple $(\lambda,\mu)$
+points reuse identical actions, conclusions rest on effect sizes, rate
+decompositions, single-family omission audits (notably GAIA), and explicit
+failure boundaries rather than significance claims. Under Software-6 dispersion
+($\sigma=0.088$, no zero ties, single unadjusted two-sided Wilcoxon test at
+$\alpha=0.05$), power simulations indicate $80\%$ power for minimum detectable
+differences of $\mathrm{MDE}_{80}=0.090$ at $N=10$ and $0.047$ at $N=30$
+independent systems (smaller $0.03$ contrasts reach $42.4\%$ power at $N=30$).

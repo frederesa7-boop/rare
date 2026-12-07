@@ -1,0 +1,317 @@
+\section{Results}
+\label{sec:results}
+
+Primary results evaluate the nine-family replay panel
+(Table~\ref{tab:ranker_scope}; provenance in Supplementary Table~S11) using
+Two-Cost Net Diagnostic Utility $U_3(\alpha;\lambda,\mu)$
+(Eq.~\eqref{eq:ndu}), with $\mu=0$ as the one-cost baseline.
+
+\subsection{RQ1: Two-cost effectiveness, price sensitivity, and statistical precision}
+\label{sec:rq1}
+
+\input{table2_main_results}
+
+Table~\ref{tab:main_results} reports equal-weighted nine-family macro utility
+across all 16 registered cost pairs. Across the 14 positive wrong-display cost
+settings, Full exceeded all eight external baselines at 11/14 settings under
+LOFO (and both internal alternatives at 14/14), and at 14/14 under
+family-specific test-grid selection (where $H\!\wedge\!G$ led all 11 policies
+at 8/14 and Full at 6/14).
+
+At $\mu=0.5$, Full led the closest external baseline in LOFO by $+0.0338$ over
+CUSUM at $\lambda=0.5$ ($+6.14$~pp $\jdr@3$, $-3.24$~pp $\fprn$, $+8.76$~pp
+$\mathrm{WFR}@3$) and by $+0.0325$ over Split-conformal at $\lambda=1$
+($+8.26$~pp $\jdr@3$, $+3.13$~pp $\fprn$, $+3.75$~pp $\mathrm{WFR}@3$). CUSUM
+led at $\lambda=0.5,\ \mu\in\{0.75,1\}$, and at $\lambda=\mu=1$ Full dropped
+to $-0.0031$ below Always-Hold ($0$) and Split-conformal ($0.0059$): equal
+$1{:}1{:}1$ rewards and penalties require fault-period Top-3 display precision
+strictly above $50\%$ plus margin for normal firing, a tight threshold given the
+panel's $38.7\%$ ungated Top-3 hit rate. At $\mu=0$, Full led all eight
+external baselines under both prices and selection rules. Aggregated post hoc
+with equal weight over the 14 positive-$\mu$ LOFO settings against the eight
+external baselines (repricing the same nine families without altering the
+Holm inference below), Full achieved the highest mean utility ($0.0733$),
+mean rank $1.36/9$ (worst $3/9$), and maximum gap $0.0090$ to the best
+external method, versus $0.0959$--$0.1869$ for external baselines
+(Supplementary Table~S2 Panel~C).
+
+\begin{figure*}[pos=!t,width=\textwidth]
+\centering
+\includegraphics[width=0.93\textwidth]{Figure_03_operating_geometry_and_cost.pdf}
+\caption{Operating points and cost sensitivity across nine families.
+(a,b) Correct fault-period displays against normal false-positive rate at
+24 common nominal levels. Thin blue lines trace Full's three Historical
+seeds. (c,d) Utility margins over the strongest external method across
+61 prices under own-envelope selection and LOFO. The GAIA omission
+reselects $\alpha$ on the remaining eight families.}
+\label{fig:cost_sensitivity}
+\end{figure*}
+
+At the same nominal level ($\alpha=0.0525$), Full attained $21.51\%$
+$\jdr@3$ at $9.17\%$ normal FPR. The four detectors attained higher
+$\jdr@3$ ($30.50$--$37.09\%$) at higher FPR ($43.65$--$55.17\%$;
+Fig.~\ref{fig:cost_sensitivity}a,b). Panels (c,d) sweep 61 normal-firing costs
+$\lambda\in[0,3]$ (step $0.05$) over the same frozen action grids. Full led all
+eight external baselines at $48/61$ prices under LOFO at $\mu=0.5$ ($40/61$ at
+$\mu=0.3$, $44/61$ at $\mu=0$) and $34/61$ under own-envelope selection
+($33/61$ at $\mu=0.3$, $22/61$ at $\mu=0$; Supplementary Table~S2). Dropping
+GAIA (statistical exporters BARO and N-Sigma) and re-selecting $\alpha$ on the
+remaining eight families reduced Full's LOFO lead to $36/61$ at $\mu=0.5$
+($25/61$ own-envelope) and $6/61$ at $\mu=0$ ($5/61$ own-envelope); keeping
+the eight-source LOFO levels fixed before omitting GAIA yielded $13/61$ at
+$\mu=0$ ($36/61$ at $\mu=0.3$, $48/61$ at $\mu=0.5$). Omitting any other
+single family under re-selected LOFO retained $26$--$52/61$ points at $\mu=0$
+and $13$--$49/61$ at $\mu=0.5$ (Supplementary Table~S2).
+
+\begin{figure*}[pos=!t,width=\textwidth]
+\centering
+\includegraphics[width=0.96\textwidth]{Figure_04_paired_and_heldout.pdf}
+\caption{LOFO utility differences at $\mu=0.5$. (a) Full minus each
+external baseline. Whiskers give marginal 95\% intervals from 10,000
+paired resamples of the nine families. Supplementary Table~S1 gives
+Holm-adjusted tests and the own-envelope comparisons.
+(b) Within each price, all nine families use the same comparator:
+CUSUM at $\lambda=0.5$ and Split-conformal at $\lambda=1$, the external
+methods with the highest macro utility.}
+\label{fig:paired_and_heldout}
+\end{figure*}
+
+Figure~\ref{fig:paired_and_heldout} shows how the macro differences vary across families. At $\mu=0.5$, Full's LOFO contrast
+was $+0.0338$ vs.\ CUSUM at $\lambda=0.5$ (marginal $95\%$ paired bootstrap CI
+$[-0.0405,0.1271]$, four wins, four losses, one tie, Holm $p=1.000$) and
+$+0.0325$ vs.\ Split-conformal at $\lambda=1$ ($[0.0009,0.0653]$, five wins,
+three losses, one tie, Holm $p=1.000$). Across all audited blocks of 16
+Holm-adjusted exact Wilcoxon tests over the $n=9$ families, the smallest
+adjusted $p$-value was $0.0625$. At $\mu=0.5$ the minima were $0.625$ for LOFO and $0.125$ for own-envelope (Supplementary Table~S1).
+
+At matched realized FPR (Supplementary Table~S7), Full led Split-conformal across all attaining families ($0.1893$ [8] vs.\ $0.1666$ [9] $\jdr@3$ at $5\%$; $0.2153$ [9] vs.\ $0.1989$ [8] at $10\%$) and on the eight shared families ($0.1893/0.1813$ and $0.2015/0.1989$; $H\!\wedge\!G$ $0.2007$ [7] at $5\%$; $3,1,2,0$ families support all nine methods simultaneously).
+
+\subsection{RQ2: Family heterogeneity, transfer scope, and calibration sensitivity}
+\label{sec:rq2}
+
+\input{table3_revised_families}
+
+Table~\ref{tab:revised_families}, Figure~\ref{fig:family_heterogeneity}, and
+Supplementary Table~S4 stratify held-out LOFO utility at $\lambda=\mu=0.5$
+(retaining each target's eight-source level) by chronological provenance
+(Table~\ref{tab:ranker_scope}; Supplementary Table~S11). On Strict-4 (RCAEval,
+WADI, SWaT, Nezha), Full ($0.0631$) and $H\!\wedge\!G$ ($0.0749$) exceeded the
+strongest external baseline, Split-conformal ($0.0393$). Nezha is the primary
+driver of the Strict-4 $H\!\wedge\!G > \mathrm{Full}$ gap (SWaT also slightly
+favors $H\!\wedge\!G$): with 29 raw calibration steps per Nezha system,
+Full's transferred $\alpha=0.0273$ (requiring $n\ge 36$) stays silent ($0$),
+whereas $H\!\wedge\!G$'s looser $\alpha=0.1009$ ($n\ge 9$) clears the
+finite-threshold bound $n\ge\lceil 1/\alpha\rceil - 1$ (necessary for a finite
+threshold, not sufficient for correct firing) and scores $0.0521$; at
+$\lambda=1,\ \mu=0.5$, Full leads $H\!\wedge\!G$ on Strict-4 ($0.0456$ vs.\
+$0.0228$). On Offline-5, CUSUM led ($0.0995$ vs.\ $0.0750$ for Full), whereas
+on GAIA Full reached $0.0752$ against $0.0004$ for the strongest external
+baseline (ACI).
+
+\begin{figure*}[pos=!t,width=\textwidth]
+\centering
+\includegraphics[width=\textwidth]{Figure_04_family_heterogeneity.pdf}
+\caption{Family heterogeneity and two-cost transfer behavior across the nine
+families: (a) held-out LOFO utility by family at $(\lambda=0.5,\mu=0.5)$
+stratified into strict-chronology and offline/relative-time panels; (b) macro
+LOFO margin of Full over the strongest external comparator and over
+$H\!\wedge\!G$ across all eight wrong-display costs $\mu\in[0,1]$.}
+\label{fig:family_heterogeneity}
+\end{figure*}
+
+On the six software targets, CUSUM led Full at both prices with eight
+source families. Restricting selection to five software sources reversed
+their ordering at $\lambda=0.5$ (Section~\ref{sec:software_transfer_bounds}).
+At $\lambda=1$, Full won three targets, lost two and tied one. CUSUM
+was silent on four targets, but its Eadro result gave it the higher mean.
+Across all 14 positive-$\mu$ settings, Full led all eight external methods
+at 6/14 with eight sources and 8/14 with five. It led at both representative
+prices under test-grid own-envelope selection. A source-aligned sensitivity
+replay reproduced the five-source price reversal (Supplementary
+Tables~S3, S4 and S13).
+
+Three transfer controls establish scope limits. Repricing $\mu=0$ LOFO actions
+at positive $\mu$ placed Full ahead of all eight external baselines at 13/14
+settings (Supplementary Table~S2). Restricting $\alpha$ selection to the two
+industrial testbeds (WADI+SWaT) reduced Full's lead on the remaining seven
+families from 8/14 to 4/14 settings ($\mu=0.5$ margins $+0.0156$ and $-0.0114$
+at $\lambda=0.5$ and $1$; Supplementary Table~S9). On SWaT (1,544 fault, 39,494 normal steps), fixed TranAD ($\alpha=0.0525$) fired on 1,527 fault steps across seven rankers, yielding 239 (CrGSTA) to 735 (N-Sigma) correct displays. Within SWaT ($\mu=0$), Full ranked first in own-envelope across both the six neural/causal rankers and all seven views. Under $\mu=0.5$ eight-source cross-domain LOFO, active policies stayed negative generally (even the best external baseline was $<0$ in 11/14 view-by-price cells, ACI leading in 10/14); Full fell below Always-Hold ($0$) and the cell-best external in all 14 cells while exceeding TranAD in all 14 (Table~S10).
+
+On 100 RE1-OB incidents, we compared Full with the frozen 1-epoch
+MTGFlow anchor. The matched-budget factorial used equal FIT/CAL lengths
+(1,157/314 rows on long cases, 200/53 on short cases,
+Figure~\ref{fig:reliability_calibration}b, Supplementary Table~S8B).
+At eight-source levels ($\mu=0.5$, $\lambda=0.5/1$, native warmup),
+Full led in all four cells. Paired $95\%$ intervals excluded zero in SS ($+0.1808/+0.3832$), LS ($+0.1663/+0.1488$), and LL
+($+0.0912/+0.1432$) and crossed zero in SL
+($+0.0034/+0.0354$; $-0.0053/+0.0211$ under strict 64-row warmup;
+$+0.0215/+0.0792$ on the 45 long cases with $L_{\mathrm{CAL}}=629$). Across 61
+$\lambda\in[0,3]$ prices ($\mu=0.5$), Full leads on $61/61$ (SS, LS), $59/61$
+(LL), and $52/61$ (SL) transferred prices ($53$--$61/61$ own-envelope). RARE
+stays nearly source-invariant ($0.2152$--$0.2286$ at $\lambda=0.5$;
+$0.1975$--$0.2069$ at $\lambda=1$), whereas MTGFlow gains from local
+calibration under shared fitting ($\mathrm{SL}-\mathrm{SS}=+0.1783$) but
+degrades under local fitting ($\mathrm{LL}-\mathrm{SL}=-0.0752$, $\fprn$
+$8.29\%\to 14.75\%$). With MTGFlow's $>4\times$ larger multi-donor FIT pool ($5{,}000+512$ rows) against local-fit RARE, switching MTGFlow to local calibration reversed own-envelope from 59/61 Full wins to 61/61 MTGFlow wins (Table~S8A), while $\mu=0$ transferred levels repriced at $\mu=0.5$ still favored Full (35W/8L/18T). In a companion unequal-fit bridge (MTGFlow's $>4\times$ donor pool vs.\ matched-length shared-fit RARE at eight-source $\mu=0.5$ levels, native warmup), switching both to local CAL reversed Full minus MTGFlow from $+0.0145$ to $-0.0423$ ($\lambda=0.5$) and $+0.0603$ to $-0.0477$ ($\lambda=1$).
+At matched FPR, local MTGFlow led at $1\%/2\%$ and Full at $5\%/10\%$
+(Table~S8C). Panel~B reports the 56-case leave-one-pool-out and fixed-vote
+checks.
+
+\subsection{Display reliability and general detection/diagnosis metrics}
+\label{sec:reliability_general}
+
+\input{table4_reliability_general}
+
+Table~\ref{tab:reliability_general} aligns step-level reliability with
+conventional detection and diagnosis metrics at frozen LOFO operating points
+(Figure~\ref{fig:reliability_calibration}a; Supplementary Table~S5).
+Unfiltered Always-Fire achieves $38.7\%$ $\jdr@3$, $38.5\%$ nine-family
+fault-period Top-3 display precision ($38.6\%$ across the eight families where
+Full fires, excluding silent Nezha), and $100\%$ $\fprn$. At LOFO
+$(\lambda=0.5,\mu=0.5)$, Full increased precision by $19.1$~pp on those
+eight families ($38.6\%\to\mathbf{57.7\%}$). Across all nine, Full reached
+$\mathbf{7.5\%}$ $\fprn$, $30.9\%$ coverage, $54.4\%$ event recall, and
+$33.8\%$ EDR@3 (above CUSUM $23.6\%$ and Split-conformal
+$22.4\%$). On the six families where both displayed, CUSUM reached higher selective precision ($71.6\%$ vs.\ $61.9\%$) only by halving fault coverage ($24.1\%$ vs.\ $44.3\%$) at higher normal firing ($16.2\%$ vs.\ $10.3\%$ $\fprn$). At LOFO $(\lambda=1.0,\mu=0.5)$,
+Full ranks first among all 11 active policies in both $U_3$ ($0.0456$) and
+pointwise F1 ($0.264$), reaches $58.3\%$ display precision ($+19.8$~pp on the
+same eight families) at $4.1\%$ $\fprn$, and retains $28.9\%$ EDR@3. Under
+own-envelope selection at $\mu=0.5$, Full reaches $68.2\%$ ($\lambda=0.5$) and
+$69.9\%$ ($\lambda=1.0$) display precision; at common fixed $\alpha=0.0525$
+(all nine families firing), Full ranks first among the nine original methods
+in both $U_3$ ($+0.0771$) and display precision ($55.0\%$ vs.\ $47.8\%$
+CUSUM and $43.9\%$ Split-conformal; Supplementary Table~S5). On RCAEval at
+frozen $\alpha=0.03396$, Full lifts display precision from $46.57\%$ to
+$55.08\%$ ($59.93\%$ coverage, $8.51\%$ $\fprn$).
+
+\begin{figure*}[pos=!t,width=\textwidth]
+\centering
+\includegraphics[width=\textwidth]{Figure_06_reliability_calibration.pdf}
+\caption{(a) Held-out LOFO display precision at $(\lambda,\mu)=(0.5,0.5)$.
+Normal FPR averages all nine families. Precision averages families with a
+fault-period display (eight for Full, six for CUSUM; Table~\ref{tab:reliability_general}).
+The line marks Always-Fire precision at $100\%$ FPR, outside the plotted range.
+(b) Matched-budget RE1-OB factorial across 100 incidents ($\mu=0.5$, frozen
+eight-family transferred levels, equal FIT/CAL lengths, native warmup; Table~S8
+Panel~B). Asterisks (*) mark paired $95\%$ CIs for $U_{\mathrm{RARE}}-U_{\mathrm{MTGFlow}}$
+strictly above $0$ at both $\lambda\in\{0.5,1\}$.}
+\label{fig:reliability_calibration}
+\end{figure*}
+
+Across the nine original policies (unrounded means; Table~S5 note and CSV),
+raw-metric Kendall's $\tau_b$ shows descriptive rank alignment at LOFO
+$\mu=0.5$: $U_3$ aligns positively with display precision ($\tau_b=+0.611$,
+$p=0.025$ at $\lambda=0.5$) and negatively with $\fprn$ ($-0.278$; $-0.667$,
+$p=0.013$ at $\lambda=1$) and $\mathrm{WFR}@3$ ($-0.278$/$-0.500$).
+Conversely, $U_3$ shows weak negative correlation with raw event recall
+($-0.111$/$-0.278$) and positive correlation with longer delay at
+$\lambda=1$---$T_3$ ($H=10$, Table~\ref{tab:reliability_general}: $+0.056$;
+$+0.333$) and detection delay ($H=10$, CSV: $+0.278$; $+0.500$,
+$p=0.075$)---consistent with aggressive detectors alerting earlier at
+$15$--$27\%$ $\fprn$ and lower precision.
+
+\begin{figure*}[pos=!t,width=\textwidth]
+\centering
+\includegraphics[width=0.92\textwidth]{Figure_07_outcome_horizons.pdf}
+\caption{Two-cost step- and event-level utility envelopes ($\mu=0.5$) across
+nine families. For each family, method, seed, and outcome, the best of 24
+frozen operating levels is reselected. The first two rows score active
+exact-root Top-1 and Top-3 policies; the remaining Top-3 rows also allow
+Always-Hold (dotted line at $0$). Event windows $H$ count eligible fault steps
+from the start of each contiguous fault run on the scored timeline. Open squares mark the best of
+eight external methods (Supplementary Table~S16).}
+\label{fig:outcome_horizons}
+\end{figure*}
+
+Under primary two-cost utility ($\mu=0.5$; Fig.~\ref{fig:outcome_horizons},
+Supplementary Table~S16 Panel~A), Full led all eight external baselines on
+$6/7$ within-family outcomes at both $\lambda=0.5$ and $\lambda=1$: active
+Top-3 ($0.1058$/$0.0765$), silence-inclusive fault steps ($0.1100$/$0.0840$),
+all bounded horizons ($H\in\{5,10,20\}$: $0.1525$--$0.2202$ at $\lambda=0.5$;
+$0.1249$--$0.1742$ at $\lambda=1$), and active exact-root Top-1
+($0.0202$ vs.\ $0.0149$; $0.0093$ vs.\ $0.0082$), while Split-conformal edged
+Full on unbounded events ($0.2848$ vs.\ $0.2796$; $0.2474$ vs.\ $0.2260$).
+Selecting $\alpha$ separately on the source families for each outcome and price ($\mu=0.5$, Table~S16 Panel~B), Full led all eight external baselines on 9/10 held-out Top-3 step and fault-run outcomes
+($H=5,10,20$ and $\lambda=1$ Event: $0.1157$--$0.1628$ and $0.0597$--$0.1624$;
+TranAD edged Full only on unbounded Event at $\lambda=0.5$, $0.2106$ vs.\
+$0.2062$), whereas strict Top-1 LOFO left all nine active policies below Always-Hold ($0$; Full
+$-0.0208$ [rank~4/9] and $-0.0106$ [rank~3/9]). Descriptively averaged across
+the 14 positive-$\mu$ settings (repricing the same nine families; not
+statistically significant, Holm $p=1.0000$ LOFO and $0.9375$ own-envelope
+vs.\ Split-conformal), Full had the highest strict Top-1 mean utility
+($+0.00025$ vs.\ $-0.00159$ LOFO, $6/14$ wins with ACI; $+0.02604$ vs.\
+$+0.02497$ own-envelope, $8/14$); Table~S16 Panels~C--D give the corrected
+$\mu=0$ baseline (active Top-1: Full $0.0846$ vs.\ $0.0836$ at $\lambda=0.5$;
+Split-conformal $0.0654$ vs.\ $0.0615$, plus $H=10$/Event, at $\lambda=1$) and
+frozen-score Rank-1 tie-breaking sensitivity.
+
+\subsection{RQ3: Ten-rule branch ablation and Local vote mechanism}
+\label{sec:rq3}
+
+\input{table5_ablation}
+
+Table~\ref{tab:ablation_10rule} and Figure~\ref{fig:ablation_local} evaluate
+all ten Boolean rules on identical frozen branch votes $(a_t^H,a_t^G,a_t^L)$
+across the nine families. At both primary LOFO prices ($\mu=0.5$,
+$\lambda\in\{0.5,1.0\}$), \textbf{Full (2-of-3) ranks first among all ten
+rules} ($0.0697$ and $0.0456$). Every single-branch removal lowers LOFO utility
+at both prices: w/o $L$ ($-0.0165$/$-0.0200$), w/o $G$ ($-0.0295$/$-0.0056$),
+and w/o $H$ ($-0.0108$/$-0.0075$). Full beats OR by cutting $\fprn$
+($-6.41$/$-9.65$~pp) and beats AND by recovering $\jdr@3$ ($+7.11$/$+5.88$~pp;
+Supplementary Table~S6). Under own-envelope selection, Full leads at
+$\lambda=0.5$ ($0.1058$ vs.\ $0.1010$) while $H\!\wedge\!G$ edges Full by
+$0.0015$ at $\lambda=1.0$ ($-0.67$~pp $\fprn$). Because each LOFO row uses
+that rule's own source-selected $\alpha$ ($H\!\wedge\!G$ selects looser
+$\alpha=0.1009$ vs.\ $0.0273$--$0.0525$ for Full at $\lambda=\mu=0.5$),
+$H\!\wedge\!G$ displays higher aggregate JDR and WFR in
+Table~\ref{tab:ablation_10rule} despite $H\!\wedge\!G\implies\mathrm{Full}$ at
+any shared $\alpha$.
+
+\begin{figure*}[pos=!t,width=\textwidth]
+\centering
+\includegraphics[width=\textwidth]{Figure_05_ablation_local.pdf}
+\caption{Agreement-rule mechanism across the nine families: (a) complete
+ten-rule branch ablation comparing LOFO and own-envelope macro utility at
+$(\lambda=0.5,\mu=0.5)$; (b) per-family Local vote increment
+($\mathrm{Full}-H\!\wedge\!G$) at common $\alpha=0.0525$, decomposing
+$\Delta\jdr@3$ gains against $\Delta\fprn$ and $\Delta\mathrm{WFR}@3$ costs.}
+\label{fig:ablation_local}
+\end{figure*}
+
+Figure~\ref{fig:ablation_local}b isolates the Local vote
+($\mathrm{Full}-H\!\wedge\!G$, decisive only when $H$ and $G$ disagree) at
+frozen $\alpha=0.0525$. Averaged across nine families, Local adds $+3.18$~pp
+$\jdr@3$, $+2.92$~pp $\fprn$, and $+0.78$~pp $\mathrm{WFR}@3$ ($\mu=0$
+break-even $\lambda=1.09$), with bimodal per-family behavior: strong recovery
+on GAIA ($+9.98$~pp $\jdr@3$, $+1.65$~pp $\fprn$), Eadro ($+5.80$/$+2.04$~pp,
+$0.00$~pp WFR), PetShop ($+5.25$/$+0.51$~pp), and high-cost LEMMA-RCA
+($+5.50$/$+11.04$~pp), versus \textbf{zero added correct displays} on WADI
+across all six audited runs ($2$--$9$ wrong fault displays, $300$--$507$
+normal triggers; Supplementary Table~S6) and net cost on DejaVu, SWaT, and
+RCAEval. Letting the eight source families jointly select both the rule (Full
+vs.\ $H\!\wedge\!G$) and $\alpha$ per LOFO fold yielded \textbf{0 wins, 6
+ties, and 8 losses} against fixed Full across the 14 positive-$\mu$ settings
+(Supplementary Table~S6 note; full CSV in replication archive), favoring fixed
+Full as the default cross-family rule with $H\!\wedge\!G$ as a simpler
+shadow-audited option.
+
+\subsection{RQ4: Runtime, memory, and operational footprint}
+\label{sec:rq4}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.96\columnwidth]{Figure_07_runtime_scaling.pdf}
+\caption{Mean CPU latency per step for the frozen RARE exposure layer.
+Peak memory at 16, 64, and 256 channels was 27.3, 27.7, and 28.2~MB,
+respectively (Supplementary Table~S12).}
+\label{fig:runtime}
+\end{figure}
+
+The frozen Historical encoder has 102,342 parameters ($0.409$~MB FP32) and the
+Local branch keeps a 512-score FIFO buffer (Table~\ref{tab:operational_profile}).
+Figure~\ref{fig:runtime} reports single-step CPU latency isolated from
+upstream ranker execution and I/O: $1.81$~ms/step ($C=16$), $3.81$~ms/step
+($C=64$), and $12.10$~ms/step ($C=256$), with $27.3$--$28.2$~MB peak memory
+(Supplementary Table~S12). Because RARE emits only Fire/Hold and passes
+$\operatorname{Top}_k(\pi_t)$ through unchanged, it runs in shadow mode and
+recalibrates without altering upstream RCA code.

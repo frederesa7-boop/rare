@@ -1,0 +1,25 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+\frameworkname{} defines an auditable, past-only exposure gate for
+evidence-exporting online RCA rankers. Historical Context, Global, and Local
+Adaptive references independently score current candidate evidence at a common
+nominal level, displaying the unchanged Top-$k$ ranking when at least two
+references vote to display it. Two-Cost Net Diagnostic Utility makes the
+trade-off among root-correct fault displays, wrong fault displays ($\mu$), and
+normal-operation triggers ($\lambda$) explicit alongside conditional display
+precision, coverage, and standard detection metrics.
+
+In equal-weighted nine-family LOFO transfer across 14 positive error-cost
+settings, RARE led all eight external baselines in macro point estimates at
+11/14 settings (14/14 own-envelope), with all Holm-adjusted $p>0.05$ (minimum
+$0.0625$ across the grid; $1.000$ vs.\ CUSUM and Split-conformal at $\mu=0.5$,
+$n=9$). At $\mu=0.5$, fault-period Top-3 display precision across the
+eight firing families rose from $38.6\%$ ungated ($38.5\%$ across all nine) to
+$57.7\%$--$58.3\%$ under LOFO. Key boundaries remain explicit: at
+$\lambda=\mu=1$, mean utility fell below Always-Hold; six-family software
+orderings varied with source families and costs; and RE1-OB controls showed
+sensitivity to calibration provenance and fitting budgets, while the ten-rule
+ablation isolated quorum behavior on identical votes. Evaluating a larger
+cohort of independent services with matched pre-deployment histories remains
+important future work.

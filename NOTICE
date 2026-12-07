@@ -1,12 +1,17 @@
-TRIAGE reproducibility package
+RARE: Reliability-aware ranking exposure for online root-cause analysis
 Copyright 2026 Mingyu Yuan, Ji Li, Lan Jin, and Chuanwen Li
 
-First-party source code is licensed under Apache-2.0.
+First-party source code, verification scripts, and documentation in this
+repository are licensed under the Apache License, Version 2.0 (see LICENSE).
 
-Third-party names are used for interoperability and provenance. Any vendored
-third-party material remains under its original licence and is listed in
-third_party/README.md and third_party/licenses/. No unlicensed D3R
-implementation is distributed.
+Third-party project names (AERCA, TranAD, MTGFlow, D3R, PetShop, Nezha, Eadro,
+RCAEval, DejaVu, GAIA, LEMMA-RCA) are referenced solely for scientific
+interoperability and provenance. No third-party detector or ranker source trees
+are vendored in this repository; original upstream license notices for
+permissively licensed reference projects are preserved under third_party/licenses/.
+No unlicensed D3R source code or license surrogate is distributed.
 
-Benchmark datasets are not part of this software licence. See DATA.md for
-availability, placement, and redistribution boundaries.
+Benchmark telemetry datasets—including access-restricted iTrust SWaT and WADI
+recordings—are excluded from this repository and are not covered by the
+Apache-2.0 software license. See docs/DATA_AND_THIRD_PARTY_SCOPE.md for official
+provider links and access terms.

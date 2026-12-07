@@ -1,0 +1,47 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications for software operations}
+
+Teams can audit each Fire/Hold decision by logging the branch votes,
+selected $\alpha$, calibration age and unchanged Top-$k$ ranking.
+
+On seven clocked families ($\lambda=1$, $\mu=0.5$), 5-min deduplication cut wrong notifications per official incident from 38.07 to 5.79 for Always-Fire ($88.0\%$ of the drop to 1.39 with Full) yet left 382.29 normal notifications/h ($0/7$ families matching RARE even at 15-min windows); adding Full cut normal notifications by $96.6\%$ to 12.84/h and residual wrong notifications $4.2\times$ to 1.39 while trading incident-level Top-3 recall ($60.8\%\to 30.0\%$; 834 incidents, 459.58~h; Supplementary Table~S15).
+
+In shadow mode, teams can compare precision and notification volume with
+incident tickets before activating a frozen level. Cold starts and ranker
+or schema changes warrant fresh calibration.
+
+\subsection{Operational choice between Full and $H\!\wedge\!G$}
+
+Local changes exposure only when Historical and Global disagree
+(Table~\ref{tab:ablation_10rule}; Fig.~\ref{fig:ablation_local}).
+Fixed Full led both internal alternatives at all 14 positive-$\mu$ LOFO
+settings; source-side joint rule selection never improved on it.
+This favors Full for a new service without target fault labels.
+
+$H\!\wedge\!G$ offers a simpler option when normal triggers are costly:
+it led at 8/14 own-envelope settings with lower $\fprn$. Shadow logs can
+also identify services where Local adds triggers with little recovery,
+as on WADI ($0.00$~pp added $\jdr@3$ over six runs) and in three of four
+matched-budget RE1-OB cells (Supplementary Table~S8).
+
+\subsection{Transfer boundaries and calibration provenance}
+
+\label{sec:software_transfer_bounds}
+
+On Software-6, the lower-price ordering depends on the source families
+(Supplementary Table~S13). Industrial-only sources narrowed Full's lead
+on the remaining targets (Table~S9 in the supplement); at
+$\lambda=\mu=1$, nine-family LOFO utility fell below Always-Hold.
+
+On RE1-OB, Full led all four matched-budget cells at both primary prices (native warmup) and stayed nearly source-invariant; transferred-level reversal required combining local calibration with MTGFlow's $>4\times$ donor pool (Table~S8).
+
+\subsection{Deployment considerations}
+
+Deployment requires time-indexed ranker evidence, a clean normal history,
+fail-closed behavior when references lack support, and explicit costs
+$(\lambda,\mu)$. At least $\lceil 1/\alpha\rceil-1$ retained calibration
+scores are necessary for a finite threshold. CPU latency stayed below
+13~ms per step through 256 channels (Table~\ref{tab:operational_profile}),
+short relative to typical 1--60~s telemetry intervals.

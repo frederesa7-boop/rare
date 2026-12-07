@@ -1,35 +1,33 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the accompanying manuscript and identify the exact software commit used."
+message: "If you use RARE or its replication archives, please cite the accompanying manuscript."
 title: "RARE: Reliability-aware ranking exposure for online root-cause analysis via temporal reference agreement"
 type: software
-version: 2.0.0
-license: Apache-2.0
-repository-code: "https://github.com/frederesa7-boop/rare"
-abstract: >-
-  Code, configurations, compact result CSV/JSON artifacts and verification
-  scripts for inspection, verification and supported re-aggregation.
-  The manuscript-audited experimental snapshot is
-  19d43f0850b3e9b33a45216d2f9c7de98e7c6409.
-  Raw data must be obtained from original providers; the public package does
-  not include all intermediate materials needed for exact end-to-end replay.
-  The inherited software version field is retained; this documentation update
-  does not announce a new release.
-keywords:
-  - online root-cause analysis
-  - ranking exposure
-  - temporal reference agreement
-  - reproducibility package
+version: 1.0.0-r1
+date-released: 2026-12-07
 authors:
   - family-names: "Yuan"
     given-names: "Mingyu"
+    affiliation: "School of Computer Science and Engineering, Northeastern University, Shenyang, China"
   - family-names: "Li"
     given-names: "Ji"
+    affiliation: "School of Computer Science and Engineering, Northeastern University, Shenyang, China"
   - family-names: "Jin"
     given-names: "Lan"
+    affiliation: "School of Computer Science and Engineering, Northeastern University, Shenyang, China"
   - family-names: "Li"
     given-names: "Chuanwen"
+    email: "lichuanwen@mail.neu.edu.cn"
+    affiliation: "School of Computer Science and Engineering, Northeastern University, Shenyang, China"
+license: Apache-2.0
+repository-code: "https://github.com/frederesa7-boop/rare"
+keywords:
+  - root-cause analysis
+  - software operations
+  - diagnostic reliability
+  - selective exposure
+  - sequential decision making
 preferred-citation:
-  type: unpublished
+  type: article
   title: "RARE: Reliability-aware ranking exposure for online root-cause analysis via temporal reference agreement"
   authors:
     - family-names: "Yuan"
@@ -40,4 +38,5 @@ preferred-citation:
       given-names: "Lan"
     - family-names: "Li"
       given-names: "Chuanwen"
-  notes: "Manuscript prepared for Information and Software Technology; no acceptance, publication metadata or DOI is asserted."
+  journal: "Information and Software Technology"
+  year: 2026

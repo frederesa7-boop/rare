@@ -1,0 +1,101 @@
+\section{Introduction}
+\label{sec:intro}
+
+Automated root-cause analysis (RCA) helps software operators decide what
+service, component, or telemetry variable to investigate during a failure.
+Recent causal, graph, trace, and multimodal methods improve this ranking task
+and broaden the evidence available to software diagnosis
+\cite{li2022circa,ikram2022rcd,han2025aerca,tracerca,eadro,nezha}. Yet the
+presence of a ranking does not settle a second operational decision: when
+should the ranking available at the current time become operator-facing? A
+premature exposure can redirect investigation when the ranking is still
+unstable; repeated low-value exposures consume attention; withholding for too
+long can delay the use of otherwise useful diagnostic evidence. This
+what-versus-when distinction is a software-reliability concern at the
+interface between automated diagnosis and operational action.
+
+Recent work broadens how RCA outputs are produced---including cross-system
+transfer (MetaRCA), incomplete trace coverage (TORAI), LLM-based diagnosis
+(OpenRCA), and propagation-aware benchmarking
+\cite{liang2026metarca,pham2026torai,xu2025openrca,fang2026rethinking}---yet
+leaves the online exposure decision separate.
+
+Treating exposure as an explicit interface separates three questions that
+offline evaluation often collapses: \emph{what is ranked} (upstream RCA model
+quality), \emph{what evidence is currently available} (time-indexed
+observations as regimes evolve), and \emph{whether the available ordering
+should be surfaced now}. A strong RCA model can therefore be useful on average
+while still emitting unstable or root-incorrect orderings at individual steps;
+conversely, moderate anomaly salience can already support a root-correct
+Top-$k$. Aggregate localization accuracy measures the first question but does
+not resolve the third.
+
+Many RCA benchmarks evaluate localization within a selected case, injection,
+detection timestamp, or anomaly-derived episode
+\cite{rcaeval,zheng2024lemmarca,dejavu,baro,tracerca}. Those protocols are
+appropriate for comparing root-cause estimators, but a continuously running
+diagnostic service must establish whether to surface its output before it can
+use retrospective incident boundaries. We therefore advance the policy along
+each family's registered replay axis. At a decision step the policy sees the
+current evidence and its prior state. We join incident masks and target labels
+to the frozen display decisions for evaluation. Where a replay uses a separate
+control recording or reconstructs trial order, we identify that source and
+limit the interpretation of its chronology.
+Figure~\ref{fig:problem} locates this policy after the existing ranker; its
+timelines illustrate protocol order rather than measured traces.
+
+\begin{figure*}[pos=!t,width=.84\textwidth]
+\centering
+\includegraphics[width=.84\textwidth]{Figure_01_exposure_protocol.pdf}
+\caption{Online exposure protocols. RARE makes a past-only Fire/Hold decision
+while preserving the current Top-$k$ ranking.}
+\label{fig:problem}
+\end{figure*}
+
+Anomaly salience alone does not establish diagnostic usefulness.
+Multivariate detectors produce valuable time-indexed deviation scores
+\cite{tuli2022tranad,mtgflow,d3r,catch,tfmae}, but a large propagated
+deviation can accompany an incorrect root ordering, while a smaller earlier
+deviation can already support a useful ranking. Exposure must therefore be
+evaluated jointly against timing, concurrent Top-$k$ root correctness, and
+verified-normal firing rather than treated as another localization model.
+
+No single temporal comparison is naturally authoritative across all online
+conditions. A stable long-term reference can distinguish persistent deviation
+but may adapt slowly when the operating regime legitimately changes. A recent
+reference can follow the current regime but may become temporarily unreliable
+when its short window is contaminated or unrepresentative. Previously observed
+contexts can help recognize recurring patterns that are neither well described
+by one global anchor nor by the latest window. These roles motivate Global,
+Local, and Historical views as complementary policy inputs. RARE does not
+learn an ensemble over them or reinterpret their scores as model confidence.
+Instead, it applies a fixed agreement boundary at a common operating level so
+that exposure depends on support from more than one admissible temporal view.
+This construction turns temporal diversity into an explicit, auditable
+Fire/Hold policy while leaving the upstream diagnostic content intact.
+
+RARE (Reliability-Aware Ranking Exposure) targets evidence-exporting RCA
+rankers that produce both a time-indexed per-candidate evidence vector and its
+induced Top-$k$ ordering. Historical Context, Global, and Local Adaptive
+references assess that evidence from complementary temporal views at a common
+nominal operating level, and a fixed same-level two-of-three quorum displays
+the unchanged ranking whenever at least two views vote to display it. All three references are
+past-only at decision time, making the exposure layer decoupled, auditable, and
+reversible relative to the underlying ranker.
+
+This paper makes three contributions.
+\begin{enumerate}
+  \item We formulate operator-facing RCA exposure as a non-anticipating
+  Fire/Hold decision on a fixed evidence-exporting ranker, evaluated by
+  Two-Cost Net Diagnostic Utility alongside displayed Top-3 precision, fault
+  coverage, and conventional detection and delay metrics.
+  \item We introduce RARE, combining Historical Context, Global, and Local
+  Adaptive references through fixed same-level two-of-three agreement while
+  leaving the upstream RCA ranking unchanged, and decompose all ten branch
+  quorum and leave-one-branch-out variants.
+  \item Across nine benchmark replay families, we separate
+  family-specific level selection from leave-one-family-out transfer, quantify
+  the exact correct-display, wrong-display, and normal-trigger increments of
+  the Local vote, and isolate sensitivity to cost preferences, family
+  composition, and pre-test calibration provenance.
+\end{enumerate}

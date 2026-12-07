@@ -1,0 +1,374 @@
+\section{Three-reference agreement method}
+\label{sec:method}
+
+\subsection{Overview and shared evidence interface}
+
+Figure~\ref{fig:arch} illustrates the offline preparation and online exposure
+organization. The frozen RCA ranker exports current evidence $e_t$ together
+with ranking $\pi_t$. The exposure adapter transforms $e_t$ into channel
+coordinates $y_t$ and the shared scalar $z_t$. Historical compares the current
+channel evidence with strictly past context, whereas Global and Local Adaptive
+compare $z_t$ with a frozen pre-test anchor and a pre-update recent reference,
+respectively. Their votes enter the fixed 2-of-3 Gate. The Gate issues only
+FIRE/HOLD (Expose/Withhold); $\pi_t$ bypasses the gate and its Top-$k$ ordering
+is unchanged.
+
+\begin{figure*}[pos=!t,width=0.80\textwidth]
+\centering
+\includegraphics[width=0.80\textwidth]{Figure_02_reference_agreement.pdf}
+\caption{RARE preparation and online exposure path. Historical, Global,
+and Local Adaptive references vote on exposure; the frozen RCA ranker supplies
+the unchanged Top-$k$ ranking.}
+\label{fig:arch}
+\end{figure*}
+
+Here, $C_G$ is the frozen Global calibration anchor and $B_t$ is the pre-update
+Local FIFO of at most 512 prior finite scores. The Historical confidence gate
+and ordered quantile head are omitted for readability and specified in
+Sec.~\ref{sec:historical_reference}.
+
+The abstract interface consumes the general residual or innovation vector
+$e_t$ from Sec.~\ref{sec:problem}; no ranker-specific architecture is required.
+Let $\mathcal T_{\mathrm{fit}}$ be the declared normal fit prefix.  The frozen
+implementation first stabilizes the adapter's per-variable evidence
+coordinates with
+\begin{align}
+\sigma_j
+ &=\operatorname{median}_{t\in\mathcal T_{\mathrm{fit}}}|e_{tj}|+10^{-9},
+\notag\\
+y_{tj}
+ &=\log\!\left(1+\frac{|e_{tj}|}{\sigma_j}\right).
+\label{eq:robust_preprocess}
+\end{align}
+This per-channel transform reduces scale disparities without using incident or
+root labels.  For the two scalar references, the implementation reduces the
+transformed coordinates as
+\begin{equation}
+z_t=
+\begin{cases}
+\max_{j\in\mathcal F_t^y}y_{tj},&\mathcal F_t^y\neq\emptyset,\\
+\bot,&\mathcal F_t^y=\emptyset,
+\end{cases}
+\quad
+\mathcal F_t^y=\{j:y_{tj}\ \text{is finite}\}.
+\label{eq:shared_scalar}
+\end{equation}
+This maximum is the scalar reduction used by the Global and Local references.
+The interface itself remains compatible with any ranker that exports
+time-indexed residual or innovation evidence together with an ordering. The
+Historical branch retains the full transformed channel vector, and all branch
+states are constructed separately for each replay-unit/ranker pair. The
+exposure layer retains the ranker's $\pi_t$.
+
+\subsection{Historical Context reference}
+\label{sec:historical_reference}
+
+The Historical branch is needed because a single fixed baseline cannot
+distinguish a recurring operating regime from a genuinely unfamiliar state.
+It therefore asks whether the current ranker evidence is unusual relative to
+comparable, strictly past operating contexts before allowing that evidence to
+drive exposure.
+
+\subsubsection{Robust channel coordinates}
+
+The Historical envelope at $t$ is computed from context ending before $t$;
+$y_{tj}$ is the current value tested against that envelope.
+
+For $t\geq64$, let $r_t$ be the latest 64-step refresh boundary not exceeding
+$t$.  The output coordinate anchor uses at most the 1,024 transformed samples
+strictly preceding $r_t$:
+\begin{align}
+\mathcal H_{r_t}
+ &=\{\ell:\max(0,r_t-1024)\leq\ell<r_t\},\notag\\
+m_{tj}
+ &=\operatorname{median}_{\ell\in\mathcal H_{r_t}}y_{\ell j},\notag\\
+v_{tj}
+ &=\max\{\operatorname{IQR}_{\ell\in\mathcal H_{r_t}}(y_{\ell j}),10^{-3}\}.
+\label{eq:historical_anchor}
+\end{align}
+The anchor is held until the next refresh.  Location-bearing features subtract
+$m_{tj}$ and all location, spread, slope, change, and volatility coordinates
+use $v_{tj}$ as their scale.
+
+\subsubsection{Recent query and multiscale memory}
+
+The query encoder identifies which historical operating regimes are comparable
+to the current state, while the multiscale memory avoids assuming that one
+stationary normal reference is sufficient for a long-running service.
+The 64 values $y_{t-64:t-1,j}$ are divided into eight patches of length eight.
+A linear patch embedding, learned positional codes, and a two-layer,
+four-head Transformer encoder with hidden width 64 and feed-forward width 128
+produce states $h_{tjr}^{Q}$.  Their mean is the recent query
+\begin{equation}
+q_{tj}=\frac{1}{8}\sum_{r=1}^{8}h_{tjr}^{Q}.
+\label{eq:historical_query}
+\end{equation}
+Thus the current observation is absent from all eight patches.
+
+At each refresh, seven strict past-only ranges cover lags 64--16,384:
+\begin{equation}
+\begin{aligned}
+&[64,128),\ [128,256),\ [256,512),\\
+&[512,1024),\ [1024,2048),\\
+&[2048,4096),\ [4096,16384).
+\end{aligned}
+\label{eq:memory_ranges}
+\end{equation}
+Each available range is represented by median, IQR, 0.01 and 0.99 quantiles,
+scaled slope, endpoint change, increment volatility, valid fraction, log age,
+and log duration.  Missing early history has a deterministic empty
+representation.  A leading compatibility row corresponds to the degenerate
+$[64,64)$ range and contains no samples.  It is retained because the frozen
+checkpoints use an eight-row tensor; it is not an eighth historical scale.
+
+After standardization and linear embedding, the recent query retrieves the
+memory with four-head cross-attention,
+\begin{equation}
+h_{tj}^{M}=\operatorname{MHA}(q_{tj},M_{tj},M_{tj}).
+\label{eq:historical_retrieval}
+\end{equation}
+The executed frozen graph then applies the base null-versus-memory confidence
+gate.  This confidence mechanism prevents a weak historical retrieval from
+dominating the exposure decision.  Its local expert is the zero vector; a
+width-64 affine--ReLU--affine
+network $G_\theta$ receives only that zero vector and the retrieved memory,
+produces two logits, and attenuates the memory value:
+\begin{align}
+(\ell_{tj}^{0},\ell_{tj}^{M})
+ &=G_\theta([0,h_{tj}^{M}]),\notag\\
+\gamma_{tj}
+ &=\frac{\exp(\ell_{tj}^{M})}
+ {\exp(\ell_{tj}^{0})+\exp(\ell_{tj}^{M})},\notag\\
+\bar h_{tj}&=\gamma_{tj}h_{tj}^{M}.
+\label{eq:confidence_attenuation}
+\end{align}
+Thus the recent state affects the retrieved value through cross-attention, but
+is not added directly to $\bar h_{tj}$.  This construction permits a weak
+memory contribution to be attenuated while keeping the decision deterministic
+after fitting.
+
+\subsubsection{Ordered envelopes and scalar excess}
+
+The head targets $\mathcal Q=\{0.90,0.95,0.99\}$.  A second
+width-64 affine--ReLU--affine network maps $\bar h_{tj}$ to raw outputs,
+\begin{equation}
+g_{tj}^{(1:3)}=W_2\operatorname{ReLU}(W_1\bar h_{tj}+b_1)+b_2.
+\label{eq:three_head_projection}
+\end{equation}
+Nonnegative increments enforce noncrossing envelopes:
+\begin{align}
+\widetilde q_{tj}^{(0.90)}
+ &=\operatorname{softplus}(g_{tj}^{(1)}),\notag\\
+\widetilde q_{tj}^{(0.95)}
+ &=\widetilde q_{tj}^{(0.90)}+\operatorname{softplus}(g_{tj}^{(2)}),\notag\\
+\widetilde q_{tj}^{(0.99)}
+ &=\widetilde q_{tj}^{(0.95)}+\operatorname{softplus}(g_{tj}^{(3)}).
+\label{eq:ordered_quantiles}
+\end{align}
+The channel-scale envelope is
+$\widehat q_{tj}^{(q)}=m_{tj}+v_{tj}\widetilde q_{tj}^{(q)}$.
+Training minimizes the equal-head mean of pinball losses
+\begin{equation}
+\begin{aligned}
+\mathcal L
+ &=\frac{1}{3N}\sum_{q\in\mathcal Q}
+ \sum_{(t,j)\in\mathcal I_{\mathrm{fit}}}\\[-2pt]
+ &\qquad\rho_q\!\left(\frac{y_{tj}-m_{tj}}{v_{tj}}-
+ \widetilde q_{tj}^{(q)}\right),\\
+\rho_q(r)&=\max\{qr,(q-1)r\}.
+\end{aligned}
+\label{eq:multi_pinball}
+\end{equation}
+Only normal-prefix rows enter this fit; event and root annotations are absent.
+
+For head $q$, define channel excess
+$\delta_{tj}^{(q)}=y_{tj}-\widehat q_{tj}^{(q)}$.  Let
+$\mathcal F_t^{(q)}$ be its finite coordinates,
+$k_d=\max\{1,\operatorname{round}(0.25d)\}$, with half ties rounded to the
+nearest even integer, and
+$k_t=\min\{k_d,|\mathcal F_t^{(q)}|\}$.  The head score is
+\begin{equation}
+s_t^{(q)}=
+\begin{cases}
+\displaystyle\frac{1}{k_t}
+\sum_{j\in\operatorname{Top}_{k_t}(\delta_{t,\mathcal F_t^{(q)}}^{(q)})}
+\delta_{tj}^{(q)},&|\mathcal F_t^{(q)}|>0,\\[6pt]
+\bot,&|\mathcal F_t^{(q)}|=0.
+\end{cases}
+\label{eq:top_quarter_score}
+\end{equation}
+The finite top-quarter reduction preserves concentrated excess without
+requiring channel labels.
+
+\subsubsection{Calibration-only stability mixture}
+
+Rows on which all three calibration scores are finite are kept in
+chronological order and split into $B\leq4$ contiguous blocks $C_b$.  For each
+head, the implemented reliability summaries are
+\begin{align}
+V_q
+ &=\frac{1}{B}\sum_{b=1}^{B}\operatorname{Var}_{t\in C_b}(s_t^{(q)}),
+\notag\\
+D_q
+ &=\frac{1}{B-1}\sum_{b=2}^{B}
+\left|\operatorname{med}_{t\in C_b}s_t^{(q)}-
+\operatorname{med}_{t\in C_{b-1}}s_t^{(q)}\right|,\notag\\
+I_q
+ &=\operatorname{med}_{b}\left|
+\operatorname{med}_{t\in C_b}s_t^{(q)}-
+\operatorname{med}_{r}\operatorname{med}_{t\in C_r}s_t^{(q)}\right|.
+\label{eq:stability_statistics}
+\end{align}
+Here $V_q$, $D_q$, and $I_q$ measure within-block variance, adjacent-block
+median drift, and block-level instability.  Each three-head metric vector is
+scaled by its median plus $1.4826$ times its median absolute deviation, with a
+deterministic maximum-magnitude fallback when that denominator vanishes.  If
+$R(\cdot)$ denotes this nonnegative normalization, the instability and weights
+are
+\begin{align}
+u_q&=R(V)_q+R(D)_q+R(I)_q,\notag\\
+w_q&=\frac{1/(u_q+10^{-6})+0.05}
+{\sum_{r\in\mathcal Q}[1/(u_r+10^{-6})+0.05]},\notag\\
+s_t^H&=\sum_{q\in\mathcal Q}w_qs_t^{(q)}.
+\label{eq:historical_weights}
+\end{align}
+Empty, one-row, or constant calibration traces use the deterministic equal
+one-third fallback.  The weights depend only on chronological calibration
+scores and are frozen before test replay.
+
+The common calibration trim is exact.  For any raw branch calibration sequence
+$C^0$, first let $F(C^0)=\{c\in C^0:c\text{ is finite}\}$.  When
+$|F(C^0)|\geq8$, define
+\begin{align}
+b(C^0)&=\operatorname{median}(F(C^0))\notag\\
+&\quad+8\max\{\operatorname{IQR}(F(C^0)),10^{-9}\},\notag\\
+R(C^0)&=\{c\in F(C^0):c\leq b(C^0)\},\notag\\
+\operatorname{Trim}(C^0)&=
+\begin{cases}
+R(C^0),&|R(C^0)|\geq8,\\
+\emptyset,&|R(C^0)|<8.
+\end{cases}
+\label{eq:calibration_trim}
+\end{align}
+If $|F(C^0)|<8$, $\operatorname{Trim}(C^0)=\emptyset$.  Thus the minimum
+finite support is exactly eight both before and after trimming.
+
+Let $C_H$ be the trimmed historical calibration mixture.  For its sorted values
+$C_{H,(1)}\leq\cdots\leq C_{H,(n_H)}$, define
+\begin{align}
+k_H(\alpha)&=\left\lceil(n_H+1)(1-\alpha)\right\rceil,\notag\\
+\tau_H(\alpha)&=
+\begin{cases}
+C_{H,(k_H(\alpha))},&k_H(\alpha)\leq n_H,\\
++\infty,&k_H(\alpha)>n_H,
+\end{cases}\notag\\
+a_t^H(\alpha)&=\mathbb{I}\!\left[s_t^H>\tau_H(\alpha)\right].
+\label{eq:historical_action}
+\end{align}
+Non-finite $s_t^H$ fails closed. We use this trimmed empirical order statistic
+as the branch calibration rule, without attaching a prospective coverage
+guarantee to dependent or drifting streams.
+
+\subsection{Global and Local Adaptive references}
+\label{sec:scalar_references}
+
+The scalar references provide complementary safeguards. Global is a stable
+pre-test anchor that does not adapt to test-time drift, while Local Adaptive
+tracks recent finite scores but computes the threshold before the current
+observation can influence it.
+The Global and Local branches both consume the single $z_t$ in
+Eq.~\eqref{eq:shared_scalar}; they differ only in the admissible reference set.
+Let $C_G$ be the finite, trimmed pre-test calibration scores and let
+$\operatorname{OS}_{\alpha}(C)$ apply the same upper-order-statistic rule used
+in Eq.~\eqref{eq:historical_action}.  The Global threshold and action are
+\begin{equation}
+\tau_G(\alpha)=\operatorname{OS}_{\alpha}(C_G),\qquad
+a_t^G(\alpha)=\mathbb{I}\!\left[z_t>\tau_G(\alpha)\right].
+\label{eq:global_action}
+\end{equation}
+The threshold is fixed before the test suffix starts and is unchanged
+throughout replay.
+
+The Local branch starts from the last at most 512 finite values of its trimmed
+pre-test calibration set.  Immediately before time $t$, let $B_t$ be the FIFO
+buffer containing at most the 512 most recent finite scores then available.
+It uses
+\begin{equation}
+\tau_{L,t}(\alpha)=\operatorname{OS}_{\alpha}(B_t),\qquad
+a_t^L(\alpha)=\mathbb{I}\!\left[z_t>\tau_{L,t}(\alpha)\right].
+\label{eq:local_action}
+\end{equation}
+The current $z_t$ is absent while $\tau_{L,t}$ and $a_t^L$ are computed.  If it
+is finite, it is inserted only after the action, becoming eligible for later
+steps; otherwise the buffer is unchanged.  Empty or insufficient-resolution
+references return $+\infty$ and hence hold.
+
+All branches use the same nominal operating level $\alpha$, but this does not
+imply the same numerical threshold.  Their score distributions and reference
+sets differ, so $\tau_H(\alpha)$, $\tau_G(\alpha)$, and
+$\tau_{L,t}(\alpha)$ are branch-specific calibrated thresholds.  There is no
+separate $\alpha$ choice for a branch.
+
+\subsection{Two-of-three reference agreement}
+\label{sec:agreement}
+
+Agreement is a policy boundary rather than a learned ensemble. Any one
+reference can be temporarily mismatched, stale, or overly sensitive; requiring
+two complementary views to fire converts the three checks into one explicit
+operator-facing action.
+The final decision is the formal 2-of-3 reference agreement
+\begin{equation}
+a_t(\alpha)=\mathbb{I}\!\left[
+a_t^H(\alpha)+a_t^G(\alpha)+a_t^L(\alpha)\geq2\right].
+\label{eq:reference_agreement}
+\end{equation}
+Equation~\eqref{eq:reference_agreement} is a fixed same-$\alpha$ quorum and is
+independent of the normal-trigger and incorrect-display costs $\lambda$ and
+$\mu$, which enter only the evaluation
+metrics in Sec.~\ref{sec:problem}. The rule therefore changes only whether the
+existing RCA output is surfaced.
+
+Algorithm~\ref{alg:reference_agreement} makes the information order explicit.
+The current evidence is compared with Historical context that excludes it, a
+Global threshold fixed before test, and a Local threshold formed from prior
+finite scores.  Only the Local buffer and admissible past context advance.
+
+\begin{algorithm}[!t]
+\caption{Calibration and chronological replay of reference agreement.}
+\label{alg:reference_agreement}
+\small
+\begin{algorithmic}[1]
+\Require fixed ranker outputs $\{e_t,\pi_t\}$; fit and calibration prefixes;
+test suffix; operating grid $\Acal$
+\Ensure frozen action grids $\{a_t(\alpha):\alpha\in\Acal\}$
+\State Fit the Historical envelope on normal-prefix evidence with causal
+query, memory, and anchor construction.
+\State Form chronological calibration head scores; compute $V_q,D_q,I_q$ and
+freeze $w_q$ by Eq.~\eqref{eq:historical_weights}.
+\State Apply Eq.~\eqref{eq:calibration_trim}; freeze every
+$\tau_H(\alpha)$ and $\tau_G(\alpha)$ before test replay.
+\State Initialize $B$ from the last at most 512 finite Local calibration
+scores.
+\For{each test step $t$ in chronological order}
+  \State Build the Historical query, memory, anchor, and score using only
+  context with indices $<t$; compute $a_t^H(\alpha)$ for all $\alpha\in\Acal$.
+  \State Compute $z_t$; apply frozen $\tau_G(\alpha)$ to obtain
+  $a_t^G(\alpha)$.
+  \State Compute each $\tau_{L,t}(\alpha)$ from $B$ and obtain
+  $a_t^L(\alpha)$ before updating $B$.
+  \State Apply Eq.~\eqref{eq:reference_agreement}; on fire expose
+  $\operatorname{Top}_k(\pi_t)$ unchanged.
+  \If{$z_t$ is finite}
+    \State Append $z_t$ to $B$ and discard its oldest value if $|B|>512$.
+  \EndIf
+  \State Advance only the past context that is admissible to subsequent
+  steps.
+\EndFor
+\State After the full action grids are immutable, attach normal, event, and
+root annotations; labels are joined only after actions are frozen.
+\end{algorithmic}
+\end{algorithm}
+
+Supplementary Fig.~S1 shows how these votes determine exposure in three
+consecutive GAIA fault intervals and whether the exposed ranking contains
+the root.

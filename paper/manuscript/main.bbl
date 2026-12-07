@@ -1,0 +1,321 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{li2022circa}
+M.~Li, Z.~Li, K.~Yin, X.~Nie, W.~Zhang, K.~Sui, D.~Pei, Causal inference-based
+  root cause analysis for online service systems with intervention recognition,
+  in: Proc. 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining
+  (KDD), 2022, pp. 3230--3240.
+\newblock \href {https://doi.org/10.1145/3534678.3539041}
+  {\path{doi:10.1145/3534678.3539041}}.
+
+\bibitem{ikram2022rcd}
+A.~Ikram, S.~Chakraborty, S.~Mitra, S.~Saini, S.~Bagchi, M.~Kocaoglu, Root
+  cause analysis of failures in microservices through causal discovery, in:
+  Advances in Neural Information Processing Systems (NeurIPS), 2022.
+\newblock \href {https://doi.org/10.52202/068431-2259}
+  {\path{doi:10.52202/068431-2259}}.
+
+\bibitem{han2025aerca}
+X.~Han, S.~Absar, L.~Zhang, S.~Yuan,
+  \href{https://openreview.net/forum?id=k38Th3x4d9}{Root cause analysis of
+  anomalies in multivariate time series through granger causal discovery}, in:
+  International Conference on Learning Representations (ICLR), 2025.
+\newline\urlprefix\url{https://openreview.net/forum?id=k38Th3x4d9}
+
+\bibitem{tracerca}
+Z.~Li, J.~Chen, R.~Jiao, N.~Zhao, Z.~Wang, S.~Zhang, Y.~Wu, L.~Jiang, L.~Yan,
+  Z.~Wang, Z.~Chen, W.~Zhang, X.~Nie, K.~Sui, D.~Pei, Practical root cause
+  localization for microservice systems via trace analysis, in: Proc. IEEE/ACM
+  29th International Symposium on Quality of Service (IWQoS), 2021, pp. 1--10.
+\newblock \href {https://doi.org/10.1109/IWQOS52092.2021.9521340}
+  {\path{doi:10.1109/IWQOS52092.2021.9521340}}.
+
+\bibitem{eadro}
+C.~Lee, T.~Yang, Z.~Chen, Y.~Su, M.~R. Lyu, Eadro: An end-to-end
+  troubleshooting framework for microservices on multi-source data, in: Proc.
+  45th IEEE/ACM International Conference on Software Engineering (ICSE), 2023,
+  pp. 1750--1762.
+\newblock \href {https://doi.org/10.1109/ICSE48619.2023.00150}
+  {\path{doi:10.1109/ICSE48619.2023.00150}}.
+
+\bibitem{nezha}
+G.~Yu, P.~Chen, Y.~Li, H.~Chen, X.~Li, Z.~Zheng, Nezha: Interpretable
+  fine-grained root causes analysis for microservices on multi-modal
+  observability data, in: Proc. 31st ACM Joint European Software Engineering
+  Conference and Symposium on the Foundations of Software Engineering
+  (ESEC/FSE), 2023, pp. 553--565.
+\newblock \href {https://doi.org/10.1145/3611643.3616249}
+  {\path{doi:10.1145/3611643.3616249}}.
+
+\bibitem{liang2026metarca}
+S.~Liang, P.~Chen, B.~Tian, G.~Tan, M.~Xu, Y.~Qu, Y.~Zhao, Y.~Shang, C.~Tan,
+  {MetaRCA}: A generalizable root cause analysis framework for cloud-native
+  systems powered by meta causal knowledge, Proceedings of the ACM on Software
+  Engineering 3~(FSE) (2026) 138--159.
+\newblock \href {https://doi.org/10.1145/3797069} {\path{doi:10.1145/3797069}}.
+
+\bibitem{pham2026torai}
+L.~Pham, H.~Ha, X.~Zhang, H.~Zhang, {TORAI}: Multi-source root cause analysis
+  for blind spots in microservice service call graph, Proceedings of the ACM on
+  Software Engineering 3~(FSE) (2026) 2928--2951.
+\newblock \href {https://doi.org/10.1145/3808137} {\path{doi:10.1145/3808137}}.
+
+\bibitem{xu2025openrca}
+J.~Xu, Q.~Zhang, Z.~Zhong, S.~He, C.~Zhang, Q.~Lin, D.~Pei, P.~He, D.~Zhang,
+  Q.~Zhang, \href{https://openreview.net/forum?id=M4qNIzQYpd}{{OpenRCA}: Can
+  large language models locate the root cause of software failures?}, in: The
+  Thirteenth International Conference on Learning Representations (ICLR), 2025.
+\newline\urlprefix\url{https://openreview.net/forum?id=M4qNIzQYpd}
+
+\bibitem{fang2026rethinking}
+A.~Fang, S.~Zhang, Y.~Yang, H.~Wu, J.~Xu, X.~Wang, R.~Wang, M.~Wang, Q.~Lu,
+  P.~He, Rethinking the evaluation of microservice {RCA} with a fault
+  propagation-aware benchmark, Proceedings of the ACM on Software Engineering
+  3~(FSE) (2026) 1605--1627.
+\newblock \href {https://doi.org/10.1145/3797100} {\path{doi:10.1145/3797100}}.
+
+\bibitem{rcaeval}
+L.~Pham, H.~Zhang, H.~Ha, F.~Salim, X.~Zhang, {RCAEval}: A benchmark for root
+  cause analysis of microservice systems with telemetry data, in: Companion
+  Proceedings of the ACM Web Conference 2025 (WWW Companion), 2025, pp.
+  777--780.
+\newblock \href {https://doi.org/10.1145/3701716.3715290}
+  {\path{doi:10.1145/3701716.3715290}}.
+
+\bibitem{zheng2024lemmarca}
+L.~Zheng, Z.~Chen, D.~Wang, C.~Deng, R.~Matsuoka, H.~Chen, {LEMMA-RCA}: A large
+  multi-modal multi-domain dataset for root cause analysis, arXiv preprint
+  arXiv:2406.05375 (2024).
+\newblock \href {https://doi.org/10.48550/arXiv.2406.05375}
+  {\path{doi:10.48550/arXiv.2406.05375}}.
+
+\bibitem{dejavu}
+Z.~Li, N.~Zhao, M.~Li, X.~Lu, L.~Wang, D.~Chang, X.~Nie, L.~Cao, W.~Zhang,
+  K.~Sui, Y.~Wang, X.~Du, G.~Duan, D.~Pei, Actionable and interpretable fault
+  localization for recurring failures in online service systems, in: Proc. 30th
+  ACM Joint European Software Engineering Conference and Symposium on the
+  Foundations of Software Engineering (ESEC/FSE), 2022, pp. 996--1008.
+\newblock \href {https://doi.org/10.1145/3540250.3549092}
+  {\path{doi:10.1145/3540250.3549092}}.
+
+\bibitem{baro}
+L.~Pham, H.~Ha, H.~Zhang, {BARO}: Robust root cause analysis for microservices
+  via multivariate {Bayesian} online change point detection, Proceedings of the
+  ACM on Software Engineering 1~(FSE) (2024) 2214--2237.
+\newblock \href {https://doi.org/10.1145/3660805} {\path{doi:10.1145/3660805}}.
+
+\bibitem{tuli2022tranad}
+S.~Tuli, G.~Casale, N.~R. Jennings, Tranad: Deep transformer networks for
+  anomaly detection in multivariate time series data, Proceedings of the VLDB
+  Endowment 15~(6) (2022) 1201--1214.
+\newblock \href {https://doi.org/10.14778/3514061.3514067}
+  {\path{doi:10.14778/3514061.3514067}}.
+
+\bibitem{mtgflow}
+Q.~Zhou, J.~Chen, H.~Liu, S.~He, W.~Meng, Detecting multivariate time series
+  anomalies with zero known label, in: AAAI Conference on Artificial
+  Intelligence, Vol.~37, 2023, pp. 4963--4971.
+\newblock \href {https://doi.org/10.1609/aaai.v37i4.25623}
+  {\path{doi:10.1609/aaai.v37i4.25623}}.
+
+\bibitem{d3r}
+C.~Wang, Z.~Zhuang, Q.~Qi, J.~Wang, X.~Wang, H.~Sun, J.~Liao, Drift doesn't
+  matter: Dynamic decomposition with diffusion reconstruction for unstable
+  multivariate time series anomaly detection, in: Advances in Neural
+  Information Processing Systems (NeurIPS), Vol.~36, 2023.
+\newblock \href {https://doi.org/10.52202/075280-0473}
+  {\path{doi:10.52202/075280-0473}}.
+
+\bibitem{catch}
+X.~Wu, X.~Qiu, Z.~Li, Y.~Wang, J.~Hu, C.~Guo, H.~Xiong, B.~Yang,
+  \href{https://openreview.net/forum?id=O9nZCwdGcG}{{CATCH}: Channel-aware
+  multivariate time series anomaly detection via frequency patching}, in:
+  International Conference on Learning Representations (ICLR), 2025.
+\newline\urlprefix\url{https://openreview.net/forum?id=O9nZCwdGcG}
+
+\bibitem{tfmae}
+Y.~Fang, J.~Xie, Y.~Zhao, L.~Chen, Y.~Gao, K.~Zheng, Temporal-frequency masked
+  autoencoders for time series anomaly detection, in: Proc. 40th IEEE
+  International Conference on Data Engineering (ICDE), 2024, pp. 1228--1241.
+\newblock \href {https://doi.org/10.1109/ICDE60146.2024.00099}
+  {\path{doi:10.1109/ICDE60146.2024.00099}}.
+
+\bibitem{diagfusion}
+S.~Zhang, P.~Jin, Z.~Lin, Y.~Sun, B.~Zhang, S.~Xia, Z.~Li, Z.~Zhong, M.~Ma,
+  W.~Jin, D.~Zhang, Z.~Zhu, D.~Pei, Robust failure diagnosis of microservice
+  system through multimodal data, IEEE Transactions on Services Computing
+  16~(6) (2023) 3851--3864.
+\newblock \href {https://doi.org/10.1109/TSC.2023.3290018}
+  {\path{doi:10.1109/TSC.2023.3290018}}.
+
+\bibitem{tvdiag}
+S.~Xie, J.~Wang, H.~He, Z.~Wang, Y.~Zhao, N.~Zhang, B.~Li, Tvdiag: A
+  task-oriented and view-invariant failure diagnosis framework for
+  microservice-based systems with multimodal data, ACM Transactions on Software
+  Engineering and Methodology 35~(2) (2026) 40:1--40:39.
+\newblock \href {https://doi.org/10.1145/3734868} {\path{doi:10.1145/3734868}}.
+
+\bibitem{hardt2024petshop}
+M.~Hardt, W.~R. Orchard, P.~Bl{\"o}baum, E.~Kirschbaum, S.~Kasiviswanathan, The
+  {PetShop} dataset --- finding causes of performance issues across
+  microservices, in: Proceedings of the Third Conference on Causal Learning and
+  Reasoning, Vol. 236 of Proceedings of Machine Learning Research, 2024, pp.
+  957--978.
+
+\bibitem{gaia}
+{CloudWise-OpenSource},
+  \href{https://github.com/CloudWise-OpenSource/GAIA-DataSet}{{GAIA-DataSet}:
+  Generic {AIOps} atlas}, GitHub repository, accessed: Jul. 4, 2026 (2021).
+\newline\urlprefix\url{https://github.com/CloudWise-OpenSource/GAIA-DataSet}
+
+\bibitem{kim2022}
+S.~Kim, K.~Choi, H.-S. Choi, B.~Lee, S.~Yoon, Towards a rigorous evaluation of
+  time-series anomaly detection, in: AAAI Conference on Artificial
+  Intelligence, Vol.~36, 2022, pp. 7194--7201.
+\newblock \href {https://doi.org/10.1609/aaai.v36i7.20680}
+  {\path{doi:10.1609/aaai.v36i7.20680}}.
+
+\bibitem{huet2022affiliation}
+A.~Huet, J.~M. Navarro, D.~Rossi, Local evaluation of time series anomaly
+  detection algorithms, in: Proc. 28th ACM SIGKDD Conference on Knowledge
+  Discovery and Data Mining (KDD), 2022, pp. 635--645.
+\newblock \href {https://doi.org/10.1145/3534678.3539339}
+  {\path{doi:10.1145/3534678.3539339}}.
+
+\bibitem{hwang2022etapr}
+W.-S. Hwang, J.-H. Yun, J.~Kim, B.~G. Min, Do you know existing accuracy
+  metrics overrate time-series anomaly detections?, in: Proc. 37th ACM/SIGAPP
+  Symposium on Applied Computing (SAC), 2022, pp. 403--412.
+\newblock \href {https://doi.org/10.1145/3477314.3507024}
+  {\path{doi:10.1145/3477314.3507024}}.
+
+\bibitem{paparrizos2022vus}
+J.~Paparrizos, P.~Boniol, T.~Palpanas, R.~S. Tsay, A.~Elmore, M.~J. Franklin,
+  Volume under the surface: A new accuracy evaluation measure for time-series
+  anomaly detection, Proceedings of the VLDB Endowment 15~(11) (2022)
+  2774--2787.
+\newblock \href {https://doi.org/10.14778/3551793.3551830}
+  {\path{doi:10.14778/3551793.3551830}}.
+
+\bibitem{drummond2006costcurves}
+C.~Drummond, R.~C. Holte, Cost curves: An improved method for visualizing
+  classifier performance, Machine Learning 65~(1) (2006) 95--130.
+\newblock \href {https://doi.org/10.1007/s10994-006-8199-5}
+  {\path{doi:10.1007/s10994-006-8199-5}}.
+
+\bibitem{vickers2006decisioncurve}
+A.~J. Vickers, E.~B. Elkin, Decision curve analysis: A novel method for
+  evaluating prediction models, Medical Decision Making 26~(6) (2006) 565--574.
+\newblock \href {https://doi.org/10.1177/0272989X06295361}
+  {\path{doi:10.1177/0272989X06295361}}.
+
+\bibitem{lavin2015nab}
+A.~Lavin, S.~Ahmad, Evaluating real-time anomaly detection algorithms---the
+  numenta anomaly benchmark, in: Proc. 14th IEEE Int. Conf. Machine Learning
+  and Applications (ICMLA), 2015, pp. 38--44.
+\newblock \href {https://doi.org/10.1109/ICMLA.2015.141}
+  {\path{doi:10.1109/ICMLA.2015.141}}.
+
+\bibitem{shafer2008conformal}
+G.~Shafer, V.~Vovk, A tutorial on conformal prediction, Journal of Machine
+  Learning Research 9 (2008) 371--421.
+
+\bibitem{lei2018conformal}
+J.~Lei, M.~G'Sell, A.~Rinaldo, R.~J. Tibshirani, L.~Wasserman,
+  Distribution-free predictive inference for regression, Journal of the
+  American Statistical Association 113~(523) (2018) 1094--1111.
+\newblock \href {https://doi.org/10.1080/01621459.2017.1307116}
+  {\path{doi:10.1080/01621459.2017.1307116}}.
+
+\bibitem{gibbs2021adaptive}
+I.~Gibbs, E.~J. Cand\`{e}s, Adaptive conformal inference under distribution
+  shift, in: Advances in Neural Information Processing Systems (NeurIPS),
+  Vol.~34, 2021, pp. 1660--1672.
+
+\bibitem{page1954cusum}
+E.~S. Page, Continuous inspection schemes, Biometrika 41~(1/2) (1954) 100--115.
+
+\bibitem{wald1945sprt}
+A.~Wald, Sequential tests of statistical hypotheses, The Annals of Mathematical
+  Statistics 16~(2) (1945) 117--186.
+
+\bibitem{basseville1993}
+M.~Basseville, I.~V. Nikiforov, Detection of Abrupt Changes: Theory and
+  Application, Prentice Hall, 1993.
+
+\bibitem{adams2007bocpd}
+R.~P. Adams, D.~J.~C. MacKay, Bayesian online changepoint detection, arXiv
+  preprint arXiv:0710.3742 (2007).
+\newblock \href {https://doi.org/10.48550/arXiv.0710.3742}
+  {\path{doi:10.48550/arXiv.0710.3742}}.
+
+\bibitem{chow1970reject}
+C.~K. Chow, On optimum recognition error and reject tradeoff, IEEE Transactions
+  on Information Theory 16~(1) (1970) 41--46.
+\newblock \href {https://doi.org/10.1109/TIT.1970.1054406}
+  {\path{doi:10.1109/TIT.1970.1054406}}.
+
+\bibitem{elyaniv2010selective}
+R.~El-Yaniv, Y.~Wiener, \href{https://jmlr.org/papers/v11/el-yaniv10a.html}{On
+  the foundations of noise-free selective classification}, Journal of Machine
+  Learning Research 11~(53) (2010) 1605--1641.
+\newline\urlprefix\url{https://jmlr.org/papers/v11/el-yaniv10a.html}
+
+\bibitem{madras2018defer}
+D.~Madras, T.~Pitassi, R.~Zemel,
+  \href{https://proceedings.neurips.cc/paper/2018/hash/09d37c08f7b129e96277388757530c72-Abstract.html}{Predict
+  responsibly: Improving fairness and accuracy by learning to defer}, in:
+  Advances in Neural Information Processing Systems, Vol.~31, 2018.
+\newline\urlprefix\url{https://proceedings.neurips.cc/paper/2018/hash/09d37c08f7b129e96277388757530c72-Abstract.html}
+
+\bibitem{mozannar2020defer}
+H.~Mozannar, D.~Sontag,
+  \href{https://proceedings.mlr.press/v119/mozannar20b.html}{Consistent
+  estimators for learning to defer to an expert}, in: Proceedings of the 37th
+  International Conference on Machine Learning, Vol. 119 of Proceedings of
+  Machine Learning Research, PMLR, 2020, pp. 7076--7087.
+\newline\urlprefix\url{https://proceedings.mlr.press/v119/mozannar20b.html}
+
+\bibitem{correia2024online}
+L.~Correia, J.-C. Goos, P.~Klein, T.~B{\"a}ck, A.~V. Kononova, Online
+  model-based anomaly detection in multivariate time series: Taxonomy, survey,
+  research challenges and future directions, Engineering Applications of
+  Artificial Intelligence 138 (2024) 109323.
+\newblock \href {https://doi.org/10.1016/j.engappai.2024.109323}
+  {\path{doi:10.1016/j.engappai.2024.109323}}.
+
+\bibitem{eemua191}
+Engineering Equipment and Materials Users Association ({EEMUA}), Alarm Systems:
+  A Guide to Design, Management and Procurement, publication 191, 4th edition
+  (2024).
+
+\bibitem{isa182}
+International Society of Automation, {ANSI/ISA-18.2}: Management of Alarm
+  Systems for the Process Industries (2016).
+
+\bibitem{zhao2020alertstorm}
+N.~Zhao, J.~Chen, X.~Peng, H.~Wang, X.~Wu, Y.~Zhang, Z.~Chen, X.~Zheng, X.~Nie,
+  G.~Wang, Y.~Wu, F.~Zhou, W.~Zhang, K.~Sui, D.~Pei, Understanding and handling
+  alert storm for online service systems, in: Proceedings of the {ACM/IEEE}
+  42nd International Conference on Software Engineering: Software Engineering
+  in Practice ({ICSE-SEIP}), 2020, pp. 162--171.
+\newblock \href {https://doi.org/10.1145/3377813.3381363}
+  {\path{doi:10.1145/3377813.3381363}}.
+
+\bibitem{goh2016swat}
+J.~Goh, S.~Adepu, K.~N. Junejo, A.~Mathur, A dataset to support research in the
+  design of secure water treatment systems, in: International Conference on
+  Critical Information Infrastructures Security (CRITIS), 2016.
+
+\bibitem{ahmed2017wadi}
+C.~M. Ahmed, V.~R. Palleti, A.~P. Mathur, {WADI}: A water distribution testbed
+  for research in the design of secure cyber physical systems, in:
+  International Workshop on Cyber-Physical Systems for Smart Water Networks
+  (CySWATER), 2017.
+
+\end{thebibliography}

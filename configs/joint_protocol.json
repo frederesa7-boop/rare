@@ -1,0 +1,65 @@
+{
+  "question": "Should selecting the two- versus three-branch rule on other systems improve target performance?",
+  "status": "Revision-stage exploratory diagnostic, recorded before running this fold analysis. The panel and existing fixed-configuration results were previously examined.",
+  "signed_curve_reader": "scripts/core_engine.py::load_primary_curves",
+  "price_source": "config/protocol_freeze.json",
+  "family_order": [
+    "RCAEval",
+    "WADI",
+    "SWaT",
+    "Nezha",
+    "PetShop",
+    "Eadro",
+    "DejaVu",
+    "LEMMA",
+    "GAIA"
+  ],
+  "lambda": [
+    0.5,
+    1.0
+  ],
+  "mu": [
+    0.0,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "alphas": [
+    0.002,
+    0.0024868103,
+    0.0030921128,
+    0.0038447489,
+    0.0047805807,
+    0.0059441986,
+    0.0073910472,
+    0.0091900662,
+    0.0114269757,
+    0.0142083605,
+    0.0176667486,
+    0.0219669263,
+    0.0273137894,
+    0.0339621066,
+    0.0422286584,
+    0.0525073315,
+    0.0652878866,
+    0.0811792948,
+    0.1009387536,
+    0.1255077665,
+    0.1560570038,
+    0.1940420829,
+    0.2412729261,
+    0.3
+  ],
+  "candidates": [
+    "Full",
+    "H&G"
+  ],
+  "selection": "At each fixed (lambda,mu) and for every held-out family, use only the other eight families. Average seeds within family, then average families. Maximize JDR-lambda*FPR-mu*WFR across both rules and 24 alpha values. Among all tuples within 1e-12 of the global best, prefer Full if present. Within the chosen rule use smallest training FPR, then smallest alpha. Target arrays are not passed to the selector.",
+  "comparisons": "Always Full or always H&G using the same eight-family E5 alpha selector. Each of eight external baselines selects its alpha on the same eight. Max is taken over baseline macro scores across all nine folds, not separately on every target.",
+  "evaluation": "On the left-out family use its original physical support, ranker views, seed-mean at the chosen configuration/alpha. Macro across nine retained target families equally. No positive-utility clipping. Include original mu=0 anchors and all positive prices; exploratory because family results were seen in method development. No model fitting or new gate weights.",
+  "verification": "Match published LOFO rates and utility for 10 fixed methods by 16 prices. Enforce eight distinct training families, no heldout input to selector; cross-check choices and utility from signed arrays; record train/target separation in per-fold output."
+}

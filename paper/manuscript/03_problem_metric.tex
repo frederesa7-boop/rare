@@ -1,0 +1,230 @@
+\section{Exposure protocol and estimands}
+\label{sec:problem}
+
+\subsection{Non-anticipating gate--ranker interface}
+
+We study an online \emph{non-anticipating exposure protocol}.  Let
+$x_t\in\mathbb{R}^{d_x}$ be the telemetry available at step $t$.  A trained,
+fixed root-cause ranker consumes $x_{\leq t}$ and exports per-variable
+residual or innovation evidence
+$e_t=(e_{t1},\ldots,e_{td})$ together with its induced ordering $\pi_t$.
+The interface accepts exporters that provide both a time-indexed score vector
+and a mapping from its coordinates to ranked candidates. After $e_t$ and
+$\pi_t$ have been fixed, an exposure policy emits
+
+\begin{equation}
+a_t(\alpha)\in\{0,1\},
+\label{eq:exposure_action}
+\end{equation}
+where $\alpha\in\Acal\subset(0,1)$ is a predeclared nominal operating level.
+If $a_t(\alpha)=1$, the policy exposes $\operatorname{Top}_k(\pi_t)$; if it is
+zero, the ranking is withheld.  Thus the policy decides \emph{when} an
+already-available diagnosis reaches an operator.  It neither changes the
+ordering nor infers that the ordering is causal.
+
+On the replay axis the decision at $t$ uses evidence through $t$ and a
+reference formed before that step. In replays initialized from a separately
+recorded normal session, this ordering describes the replay; evaluating a
+historical deployment also requires that the reference was available on the
+original clock. The policy
+receives no incident boundary, event mask, root label, or future observation.
+Evaluation labels are attached only after the complete action sequence has
+been frozen.  This ordering separates online exposure from retrospective
+scoring and prevents an event annotation from becoming a decision input.
+
+Let $\E$ denote the eligible fault steps and $\N$ the eligible normal or
+control steps on a common scoring support. The family protocol supplies the
+target and its mapping to ranked candidates. Online state continues through
+steps with an ambiguous outcome label. They contribute to neither denominator. For an incident
+$I_i=[b_i,e_i]$ with one labelled target $r_i$, correctness at an eligible
+step $t\in I_i$ is
+\begin{equation}
+c_t^{(k)}=\mathbb{I}\!\left[r_i\in\operatorname{Top}_k(\pi_t)\right].
+\label{eq:root_correct}
+\end{equation}
+We use $k=3$ for the main comparison. A ranker view is one exporter's
+evidence and ordering on a given recording. Within a view, all policies are
+scored against the same $c_t^{(3)}$, including policies that read telemetry
+directly. Always-Fire therefore gives the ungated Top-3 hit rate
+$\sum_{t\in\E}c_t^{(3)}/|\E|$. This rate bounds the joint diagnosis rate of
+every gate on those fault steps. Depending on the benchmark family, ranked candidates map to metrics,
+sensors/actuators, pods, services, or recorded symptom targets
+(Table~\ref{tab:ranker_scope}). On SWaT and WADI a hit requires at least one
+labeled sensor or actuator variable in the Top-3. The DejaVu
+multi-target replay requires all labelled targets in the Top-3. Where the
+record identifies a recorded symptom or affected service (as in LEMMA-RCA),
+the hit is scored against that recorded target. Comparing gates on the same
+steps within a view isolates changes in exposure, whereas changing the
+exporter alters both the evidence seen by RARE and the times at which a
+correct exposure is possible; observed cross-view differences therefore
+reflect the joint frozen gate and upstream-ranker combination.
+
+An exposed, root-correct fault step is
+\begin{equation}
+d_t^{(k)}(\alpha)=
+\mathbb{I}\!\left[a_t(\alpha)=1\ \wedge\ c_t^{(k)}=1\right],
+\qquad t\in\E.
+\label{eq:point_diagnosed}
+\end{equation}
+The joint diagnosis rate, wrong fault-period display rate and normal-period
+false-positive rate are
+\begin{align}
+\jdr@k(\alpha)
+ &=\frac{1}{|\E|}\sum_{t\in\E}d_t^{(k)}(\alpha),
+\label{eq:jdr}\\
+\mathrm{WFR}@k(\alpha)
+ &=\frac{1}{|\E|}\sum_{t\in\E}a_t(\alpha)(1-c_t^{(k)}),
+\label{eq:wfr}\\
+\fprn(\alpha)
+ &=\frac{1}{|\N|}\sum_{t\in\N}a_t(\alpha).
+\label{eq:fprn}
+\end{align}
+Each exposure receives credit only at its own step~\cite{kim2022}.
+Fault-period display coverage is $\jdr@k+\mathrm{WFR}@k$ (Hold rate $=1-\text{coverage}$). At frozen levels, display precision (DP) pools correct and total fault displays within family and seed, then averages over firing families (Always-Fire $\jdr@3=38.7\%$, DP $38.5\%$). DP and its complement are undefined at zero coverage. Supplementary Table~S7 uses interpolated family rates at matched FPR.
+
+For the $M$ contiguous runs $I_i$ of eligible fault steps on a scored replay timeline, define
+\begin{align}
+D_i^{(k)}(\alpha)
+ &=\mathbb{I}\!\left[\exists t\in I_i:
+ a_t(\alpha)=1\ \wedge\ c_t^{(k)}=1\right],
+\label{eq:event_diagnosed}\\
+\mathrm{EDR}@k(\alpha)
+ &=\frac{1}{M}\sum_{i=1}^{M}D_i^{(k)}(\alpha).
+\label{eq:edr}
+\end{align}
+JDR weights fault steps equally. EDR counts each run once, including silent runs. Supplementary Table~S15 groups notifications by official incident ID in its seven-family primary panel.
+
+\subsection{Two-cost Net Diagnostic Utility}
+
+We evaluate each frozen operating level $\alpha$ by two-cost Net Diagnostic
+Utility. For prices $\lambda,\mu\geq 0$,
+\begin{equation}
+U_k(\alpha;\lambda,\mu)=
+\jdr@k(\alpha)-\lambda\fprn(\alpha)-\mu\,\mathrm{WFR}@k(\alpha).
+\label{eq:ndu}
+\end{equation}
+The unit of benefit is one percentage point of correctly exposed fault
+steps. An additional percentage point of normal firing costs $\lambda$
+units; an additional percentage point of wrong fault-period displays costs
+$\mu$ units. These prices express preferences over conditional rates.
+They do not estimate minutes of operator effort. The one-cost baseline is
+the $\mu=0$ case. With the correct displays and normal actions held fixed,
+changing Hold to Fire on a fault step with an incorrect ranking leaves that metric unchanged
+and reduces the two-cost utility by $\mu/|\E|$ on the same replay unit.
+
+For a descriptive operating envelope we maximize Eq.~\eqref{eq:ndu} over
+the measured $\alpha$ grid. A legal all-Hold outcome at a grid level
+contributes zero utility; an unavailable score is missing. The envelope
+can be negative if every available level incurs costs exceeding its
+benefit. In a silence-inclusive analysis, an explicit
+Always-Hold option enlarges the policy set, giving
+\begin{equation}
+\begin{aligned}
+&\mathrm{NDU+}@k(\lambda,\mu)\\[-2pt]
+&\quad=\max\!\left\{0,\ \max_{\alpha\in\Acal}U_k(\alpha;\lambda,\mu)\right\}.
+\end{aligned}
+\label{eq:nduplus}
+\end{equation}
+The plus sign therefore denotes an operator policy set enlarged by silence; it
+does not alter any action on the measured curve.  This cost-curve view follows
+the use of explicit error prices in classifier and alarm evaluation
+~\cite{drummond2006costcurves,vickers2006decisioncurve,lavin2015nab}.
+
+For companion event-level analyses at $\mu\geq 0$, let $\mathrm{EWR}@k(\alpha)$
+be the fraction of incidents receiving at least one display without any
+root-correct Top-$k$ display during $I_i$:
+\begin{equation}
+\mathrm{EWR}@k(\alpha)=\frac{1}{M}\sum_{i=1}^{M}
+\mathbb{I}\!\left[\left(\exists t\in I_i: a_t(\alpha)=1\right)\ \wedge\ D_i^{(k)}(\alpha)=0\right].
+\label{eq:ewr}
+\end{equation}
+Replacing fault-step rates by event-equal rates gives
+\begin{equation}
+\begin{aligned}
+&\mathrm{EDU+}@k(\lambda,\mu)\\[-2pt]
+&\quad=\max\!\Bigl\{0,\ \max_{\alpha\in\Acal}\bigl[\mathrm{EDR}@k(\alpha)-\lambda\fprn(\alpha)\\[-2pt]
+&\qquad\qquad\qquad\qquad\qquad -\mu\,\mathrm{EWR}@k(\alpha)\bigr]\Bigr\},
+\end{aligned}
+\label{eq:eduplus}
+\end{equation}
+which reduces to the one-cost baseline at $\mu=0$.
+EDU+ prevents a small number of long incidents from dominating the benefit
+term, while retaining the same verified-normal alarm price and pricing
+wrong-only incident displays at $\mu$.
+
+To bound how late an exposure may earn event credit, let $I_i^{(H)}$ be the
+first $\min\{H,|I_i|\}$ eligible fault steps of incident $i$ on the common
+scorable timeline, with $H\in\{5,10,20\}$.  Define
+\begin{equation}
+\begin{aligned}
+D_{i,H}^{(k)}(\alpha)
+ &=\mathbb{I}\!\left[\exists t\in I_i^{(H)}:
+ a_t(\alpha)=1\ \wedge\ c_t^{(k)}=1\right],\\
+\mathrm{EDR}_{H}@k(\alpha)
+ &=\frac{1}{M}\sum_{i=1}^{M}D_{i,H}^{(k)}(\alpha),\\
+\mathrm{EWR}_{H}@k(\alpha)
+ &=\frac{1}{M}\sum_{i=1}^{M}\mathbb{I}\!\left[\left(\exists t\in I_i^{(H)}:
+ a_t(\alpha)=1\right)\ \wedge\ D_{i,H}^{(k)}(\alpha)=0\right],
+\end{aligned}
+\label{eq:bounded_edr}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+&\mathrm{HEDU+}@k(H,\lambda,\mu)\\[-2pt]
+&\quad=\max\!\Bigl\{0,\ \max_{\alpha\in\Acal}\bigl[\mathrm{EDR}_{H}@k(\alpha)-\lambda\fprn(\alpha)\\[-2pt]
+&\qquad\qquad\qquad\qquad\qquad -\mu\,\mathrm{EWR}_{H}@k(\alpha)\bigr]\Bigr\}.
+\end{aligned}
+\label{eq:heduplus}
+\end{equation}
+For the companion first-correct exposure measure, let
+\begin{equation}
+T_i^{(k)}(\alpha)=\inf\{t-b_i:t\in I_i,
+a_t(\alpha)=1,\ c_t^{(k)}=1\}.
+\label{eq:first_correct}
+\end{equation}
+If the set is empty, or its first member lies outside the first $H$ event
+steps, the observation is censored at $H$.  Delay is reported when available
+together with $\mathrm{EDR}_{H}$ coverage; this paired definition retains
+missed incidents rather than silently removing them by conditioning on
+eventual success.
+
+\subsection{Family-first estimand}
+
+We first compute the three rates at each measured level on each paired replay
+unit and ranker view. For a method and score run $s$ in family $f$, write
+$\mathbf r_{u,s}=(\jdr@3,\fprn,\mathrm{WFR}@3)_{u,s}$ for these rates on
+unit/view $u$. The recorded within-family weights give the family curve
+\begin{equation}
+\bar{\mathbf r}_{fs}(\alpha)
+=\sum_{u}w_{fu,s}\,\mathbf r_{u,s}(\alpha),\qquad \sum_u w_{fu,s}=1 .
+\label{eq:family_curve}
+\end{equation}
+For RCAEval we retain the recorded case/view weighting on the common valid
+support of each seed. For the five relative-time families we average available
+views within a replay unit, then average units equally. WADI contributes one
+view, SWaT three primary views, and Nezha two views in each of two eligible
+segments. Applying Eq.~\eqref{eq:ndu} to this curve gives
+$U_{fs}(\alpha;\lambda,\mu)$.
+
+For the descriptive envelope, each recorded score run selects its best of
+the 24 measured levels within the family. We average those maxima, then
+give each family equal weight:
+\begin{equation}
+U_f^{\mathrm{env}}(\lambda,\mu)=
+\frac{1}{|S_f|}\sum_{s\in S_f}\max_{\alpha\in\Acal}
+U_{fs}(\alpha;\lambda,\mu),
+\label{eq:family_envelope}
+\end{equation}
+\begin{equation}
+U_{\mathrm{macro}}^{\mathrm{env}}(\lambda,\mu)
+=\frac{1}{9}\sum_{f=1}^{9}U_f^{\mathrm{env}}(\lambda,\mu).
+\label{eq:macro_family}
+\end{equation}
+Here $S_f$ indexes the score runs of that method. A single stored curve
+replicated for seed alignment contributes once. For example, the five
+relative-time panels use seed~1 for the primary neural detector runs and
+seeds~42, 43, and~44 for Historical. The envelope uses outcomes
+on the evaluated family to select $\alpha$. For operating-level transfer,
+the other families choose one level per method and cost pair
+(Sec.~\ref{sec:fixed_alpha_protocol}). For fixed-point comparisons we score
+the actions at the specified level and report its source.

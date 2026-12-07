@@ -1,0 +1,164 @@
+\section{Experimental methodology}
+\label{sec:experimental_methodology}
+
+The study is organized around four research questions:
+\begin{description}
+  \item[RQ1---Effectiveness.] Does RARE improve the priced
+  diagnosis--exposure trade-off relative to detection- and gate-oriented
+  alternatives, and how does it affect displayed Top-3 precision and
+  conventional detection metrics?
+  \item[RQ2---Generalizability.] Does the observed macro advantage persist
+  across benchmark families, under leave-one-family-out level transfer, and
+  under controlled pre-test calibration provenance?
+  \item[RQ3---Mechanism.] Do the three temporal references contribute
+  complementary actions, and how does fixed two-of-three agreement compare
+  with all two-reference, single-reference, OR, and AND controls?
+  \item[RQ4---Operational feasibility.] What latency, throughput, state, and
+  integration requirements does the exposure layer add?
+\end{description}
+
+\subsection{Benchmark replay panel and data provenance}
+
+Table~\ref{tab:ranker_scope} specifies the exporters, candidate labels,
+scoring support, and provenance limits for the nine-family replay panel
+spanning industrial-control (WADI, SWaT), IT/OT (LEMMA-RCA), and microservice
+or online-service settings (RCAEval, Nezha, PetShop, Eadro, DejaVu, GAIA)
+\cite{goh2016swat,ahmed2017wadi,eadro,gaia,rcaeval,dejavu,hardt2024petshop,nezha,zheng2024lemmarca}.
+The panel partitions transparently into two provenance strata:
+\begin{itemize}
+  \item \emph{Strict-chronology replays (4 families):} RCAEval, WADI, SWaT,
+  and Nezha, where pre-test fitting and calibration records strictly precede
+  the scored evaluation observations on the original recording clock.
+  \item \emph{Offline / relative-time replays (5 families):} PetShop, Eadro,
+  DejaVu, LEMMA-RCA, and GAIA, which advance causally along each unit's
+  replay axis while using separately recorded, post-dated, or reconstructed
+  normal references (documented per family in Table~\ref{tab:ranker_scope}).
+\end{itemize}
+
+Physical fitting and calibration rows are disjoint from scored rows (Table~\ref{tab:ranker_scope}, Supplementary Table~S11). Policies share timestamps within each available view. RCAEval retains partial cases.
+
+\input{table_ranker_scope}
+
+For WADI, we paired the original pre-attack normal recording with the attack
+recording, matched recorded attack status to documented incident windows by
+timestamp, and scored Top-3 hits against the named target sensors. For SWaT,
+we evaluated six neural and causal exporter architectures (AERCA, CrGSTA,
+GVAR, CausalRCA, FEDformer, and iTransformer) alongside N-Sigma; the primary
+nine-family panel uses three complementary SWaT views (N-Sigma, iTransformer,
+and FEDformer), while Supplementary Table~S10 reports all seven views and the
+full six-architecture exporter comparison.
+
+\subsection{Methods and operating grid}
+
+All policies share the same 24 nominal operating levels $\alpha\in\Acal$,
+geometrically spaced from $0.002$ to $0.30$ (more finely sampling low nominal
+levels without separate endpoint optimization). The primary \frameworkname{} policy (\textbf{Full})
+combines votes from Historical Context ($H$, seeds 42, 43, and 44), Global
+($G$), and Local Adaptive ($L$, FIFO buffer of up to 512 prior finite scores)
+at the same $\alpha$. Alongside Full, we report its two-branch ablation
+$H\!\wedge\!G$ (omitting Local) and $H\!\wedge\!(G\!\vee\!L)$ (Local
+auxiliary) in the main tables, and evaluate all ten Boolean combinations
+(including $H\!\wedge\!L$, $G\!\wedge\!L$, single branches, OR, and AND) in
+RQ3.
+
+Four detection-oriented baselines---TranAD, Domain-BOCPD, MTGFlow, and
+D3R---read multivariate telemetry directly
+~\cite{tuli2022tranad,baro,adams2007bocpd,mtgflow,d3r}. Their scalar anomaly
+scores are, respectively, second-decoder reconstruction error, robust
+deviation with change-point predictive surprise, negative log-likelihood, and
+diffusion reconstruction error. Each detector calibrates its own score pool:
+with $n$ finite calibration scores retained after upper-tail trimming
+(Eq.~\eqref{eq:calibration_trim}), its threshold at level $\alpha$ is the
+ascending order statistic at $r=\lceil(n+1)(1-\alpha)\rceil$ (or $+\infty$ if
+$r>n$ or the pool is empty). A finite threshold therefore requires at least
+$n\ge\lceil 1/\alpha\rceil - 1$ retained calibration scores; consequently,
+24 nominal levels do not guarantee 24 distinct realized firing rates on short
+calibration histories (for example, Nezha supplies 29 raw calibration steps per
+system, and 365 of 410 RCAEval cases hold at $\alpha=0.002$). A finite test
+score strictly above threshold
+yields Fire; equality yields Hold; missing warmup windows are excluded from
+paired support. SWaT windows restart at its gap. Stitched offline windows follow replay order across joins. Fire exposes the current upstream Top-3. Neural detectors (TranAD, MTGFlow, and D3R) train for up to 30 epochs with
+leakage-free validation early stopping ($\mathrm{patience}=5$); exact
+architectures, hyperparameters, and a compact 1--2 epoch sensitivity comparison
+are documented in Supplementary Section~1.2 and Supplementary Table~S14.
+
+Four gate-oriented controls---Split-conformal, ACI, CUSUM, and SPRT---repurpose
+general-purpose statistical calibration and sequential detection rules to act
+on the same ranker-derived evidence stream. Split-conformal applies a fixed
+empirical calibration threshold, ACI adapts its nominal level online after
+each decision, CUSUM accumulates standardized deviations, and SPRT accumulates
+log-likelihood ratios between two boundaries. Supplementary Section~1.2
+details exact score transformations, parameters, calibration pools, and reset
+rules. Because nominal $\alpha$ carries different calibration semantics across
+methods, a shared $\alpha$ does not equalize observed normal firing rates
+(e.g., at $\alpha=0.0525$ on the same 39,494 SWaT normal steps, TranAD fires
+on $81.3\%$ vs.\ $18.4\%$ for Domain-BOCPD). We therefore complement
+same-grid utility curves with a matched-realized-FPR audit (Supplementary
+Table~S7).
+
+\subsection{Estimand, statistical tests, and operational profile}
+
+The primary outcome is Two-Cost Net Diagnostic Utility (Eq.~\eqref{eq:ndu})
+evaluated across the 16 cost pairs specified for the revision
+$\lambda\in\{0.5,1\}\times\mu\in\{0,0.05,0.1,0.2,0.3,0.5,0.75,1\}$, where
+$\mu=0$ serves as the one-cost baseline and the 14 positive
+$\mu$ pairs explicitly penalize incorrect fault-period displays. As a wider
+cost-sensitivity check, we sweep 61 values of $\lambda\in[0,3]$ (step $0.05$)
+at $\mu\in\{0,0.3,0.5\}$ over the same frozen action grids.
+
+For statistical precision at $\mu\in\{0,0.3,0.5\}$, benchmark families are the
+$n=9$ paired evaluation units. We report marginal $95\%$ confidence intervals
+from 10,000 paired family bootstrap resamples and exact two-sided Wilcoxon
+signed-rank tests, applying Holm multiplicity correction across 16 tests
+(eight external baselines $\times$ two $\lambda$ values) per $\mu$ and
+selection protocol. With $n=9$ nonzero paired differences, the minimum exact
+two-sided Wilcoxon $p$-value is $2/2^9=0.003906$, yielding a mathematical
+lower bound of $16\times 2/2^9=0.0625$ on the first Holm-adjusted step. We
+therefore interpret point estimates, utility decompositions, and per-family
+win/loss counts alongside these bounds rather than claiming significance.
+
+To keep the online/offline boundary auditable, each run freezes the full
+24-level branch action grid before joining any evaluation labels.
+Table~\ref{tab:operational_profile} summarizes the frozen operational contract
+of the exposure layer.
+
+\input{main_operational_profile}
+
+\subsection{Software-service subset analysis}
+
+To examine direct relevance to software-service systems, we report a
+domain-focused secondary stratification on the nine-family panel using
+a fixed six-family membership defined solely from official benchmark sources
+before subset aggregation: RCAEval, Nezha, PetShop, Eadro, DejaVu, and GAIA
+(excluding industrial testbeds SWaT and WADI, and mixed IT/OT LEMMA-RCA;
+Supplementary Section~1.1). In the primary stratification, we retain each
+target's level selected on the other eight families and average the six
+software targets equally. A secondary, post hoc check selects the level
+using only the other five software families. Both analyses retain the same
+six targets, fitted models, calibration records, cost grid and tie rule.
+We report the software comparisons descriptively (Supplementary Table~S13).
+
+\subsection{Retrospective configuration lock and LOFO transfer}
+\label{sec:fixed_alpha_protocol}
+
+During initial method development, candidate agreement rules were inspected on
+the available benchmark panel before locking equal same-$\alpha$ 2-of-3
+agreement, the 512-step Local window, and the 24-level grid prior to final
+evaluation. Because development families also appear in evaluation,
+withholding a family during operating-level selection removes test-outcome
+tuning of $\alpha$ on that family without eliminating prior structural design
+exposure.
+
+To separate operating-level selection from target evaluation, we run
+leave-one-family-out (LOFO) transfer. In each fold, one family is held out;
+for each method and cost pair $(\lambda,\mu)$, we average score runs within
+each of the remaining eight families and select the single $\alpha\in\Acal$
+maximizing their equal-family mean utility (breaking ties by lower mean normal
+FPR, then smaller $\alpha$). That single transferred $\alpha$ is then scored
+on the held-out family's frozen curves, and all nine held-out utilities
+(including negative values) are averaged equally. Each target retains its
+registered fitting and calibration history; thus LOFO evaluates cross-family
+transfer of the operating level conditional on each target's reference data.
+As a stricter source check, we also test selecting $\alpha$ exclusively on the
+two industrial testbeds with independent pre-attack normal sessions (WADI and
+SWaT) and transferring to the remaining seven families.

@@ -1,0 +1,37 @@
+\begin{table*}[pos=!t,width=\textwidth]
+\centering
+\caption{Exporters, targets, and scoring support for the nine-family benchmark replay. The first four rows have strict original-clock pre-test chronology; the last five rows are offline or relative-time replays with documented source-clock restrictions.}
+\label{tab:ranker_scope}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Family & Exporter and candidate matched to label & Primary scoring support and provenance limits \\
+\midrule
+RCAEval & BARO and N-Sigma score metric deviations; each ranked metric maps to its service. &
+Across seven subsets, 404 of 410 cases are complete. The six partial cases contribute available runs (2,451 case/view/seed runs, 819 distinct case/view pairs for fixed policies). \\
+WADI & N-Sigma ranks 123 sensor/actuator variables; hit if $\ge 1$ labeled variable is in Top-3. &
+Strict chronology: independent pre-attack normal session; 914 rooted fault steps (856 under stricter sensor dictionary) and 16,237 shared normal steps. \\
+SWaT & Primary 3 views (N-Sigma, iTransformer, FEDformer; 6 neural/causal architectures in Suppl.\ Table~S10) rank 51 sensor/actuator variables; hit if $\ge 1$ labeled variable is in Top-3. &
+Strict chronology: independent pre-attack normal session; every view shares the same 1,544 rooted fault steps and 39,494 verified-normal steps across all policies. \\
+Nezha & BARO and N-Sigma rank pod metrics; pod ID links each coordinate to the injected pod. &
+OB2/TT2 supply both primary fault and normal rates on agreed injection clocks. OB1/TT1 supply earlier references and separate normal controls. \\
+\midrule
+PetShop & BARO and N-Sigma rank metric/statistic columns; service prefix matches labeled issue. &
+Relative-time replay: 48 official test issues (144 post-injection, 858 normal steps); for 42/48 issues the load-matched normal recording postdates the issue. \\
+Eadro & BARO and N-Sigma aggregate metric deviations to 12 services and match injected service. &
+Relative-time SN replay: 36 public injections (4,320 fault, 1,441 held-out normal seconds); separate normal reference sessions postdate the injections. \\
+DejaVu & BARO and N-Sigma rank metrics; A1/A2 map to components and C to annotated metrics. &
+Relative-time A1/A2 axis: 42 events (974 fault-window, 340 control minutes); multi-target hit requires all labeled targets in Top-3; A2 lacks verified acquisition clock. \\
+LEMMA-RCA & Median/IQR rankers (\texttt{robust\_z\_all} in May; \texttt{nsigma} in June/Dec) score pod metrics and map coordinates to recorded symptom pods. &
+Relative-time IT/OT streams: May (2,218 client-error steps), June (5,176 backend-503 steps), and December (174 MongoDB symptom steps); targets reflect recorded symptoms. \\
+GAIA & BARO and N-Sigma aggregate indicator deviations to 10 services (statistical exporters only). &
+Relative-time replay: two July segments with full 10-service visibility (4,817 fault, 23,290 normal steps); partial visibility audited separately. \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+Within each view, TranAD, Domain-BOCPD, MTGFlow, and D3R map multivariate telemetry scores to Fire/Hold, whereas RARE, ACI, CUSUM, Split-conformal, and SPRT act on ranker-derived evidence. Every Fire displays that view's unchanged upstream Top-3. Supplementary Tables~S10--S11 document the SWaT multi-exporter comparison and physical data splits.
+\end{minipage}
+\end{table*}

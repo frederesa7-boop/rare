@@ -1,0 +1,24 @@
+\begin{table}[!t]
+\centering
+\caption{Frozen operational profile of the RARE exposure layer.}
+\label{tab:operational_profile}
+\tablebodyfont
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\columnwidth}{@{}p{0.27\columnwidth}X@{}}
+\toprule
+Item & Frozen configuration \\
+\midrule
+\makecell[l]{Evidence\\interface} & Evidence vector and Top-$k$ in; Fire/Hold and unchanged Top-$k$ out \\
+Operating grid & 24 levels, $\alpha\in[0.002,0.30]$; $\lambda\in\{0.5,1\}$, $\mu\in[0,1]$ \\
+Local state & Previous 512 finite scores; threshold computed before update \\
+Model size & 102{,}342 parameters (0.409 MB, FP32) \\
+CPU throughput & 561.71, 264.56, and 82.76 steps/s for 16, 64, and 256 channels \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+\begin{minipage}{\columnwidth}
+\footnotesize\emph{Note:} Actions are frozen before label joining; runtime and
+software environment details appear in Supplementary Table~S12.
+\end{minipage}
+\end{table}

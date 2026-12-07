@@ -1,52 +1,46 @@
-# Quick start
+# Quick Start
 
-For the current RARE documentation, start with
-[the reproduction guide](docs/REPRODUCTION.md). The audited experimental
-snapshot remains `19d43f0850b3e9b33a45216d2f9c7de98e7c6409`; public verification
-does not imply exact raw-to-result replay. Run the standalone full manifest
-check described in that guide in addition to individual suite checks.
+All numerical verification and curve recomputation for the **RARE IST R1 (30-epoch primary)** manuscript and supplementary material run offline on Python 3.11+ without raw benchmark datasets or GPU hardware.
 
-Use an existing Python 3.11 environment when it already satisfies the dependencies. The runner checks `PACE_PYTHON`, the current interpreter, and mamba environments named `aerca_env`; duplicate mamba roots are probed by executable path.
+## 1. Install dependencies
 
 ```bash
-python scripts/run_experiments.py --help
-python scripts/run_experiments.py --list
-python scripts/run_experiments.py --dry-run
-python scripts/run_experiments.py
+pip install -r requirements.txt
 ```
 
-The last command verifies the main-paper evidence only. To verify the separate supplement inventory:
+(Optional: install `torch>=2.2,<3` only if you want to run the PyTorch Historical Context MQ encoder or `scripts/benchmark_runtime.py`.)
+
+## 2. Inspect and run the experiment suites
 
 ```bash
-python scripts/run_experiments.py --suite supplement
-python scripts/run_experiments.py --suite all
+# List all 11 registered experiment nodes (5 main + 6 supplement)
+python -B -X utf8 scripts/run_experiments.py --list
+
+# Preview exact commands without running
+python -B -X utf8 scripts/run_experiments.py --suite all --dry-run
+
+# Verify Main Manuscript experiments (Tables 1-6, Figures 1-9)
+python -B -X utf8 scripts/reproduce_main.py
+
+# Verify Supplementary Material experiments (Tables S1-S16, Figure S1)
+python -B -X utf8 scripts/reproduce_supplement.py
+
+# Run complete suite + all 4 standalone clean-room archive verifiers
+python -B -X utf8 scripts/reproduce_all.py
 ```
 
-Inspect the complete three-seed same-evidence training/evaluation chain without
-starting it:
+## 3. Run single experiment nodes or JSON output
 
 ```bash
-python scripts/run_experiments.py --mode full \
-  --only same_evidence_three_seed --dry-run
+python -B -X utf8 scripts/run_experiments.py --only main_01_primary_cost_grid --json
+python -B -X utf8 scripts/run_experiments.py --suite supplement --json
 ```
 
-The selected experiment uses `full`; any verify-only protocol dependency stays
-in `verify` mode. The ten scientific training/evaluation steps are expanded by
-`scripts/run_same_evidence_full.py`.
-
-Select an interpreter explicitly when needed:
+## 4. Repository integrity and unit tests
 
 ```bash
-python scripts/run_experiments.py --python current
-python scripts/run_experiments.py --python /path/to/python
-python scripts/run_experiments.py --mamba-env aerca_env
+python -B -X utf8 scripts/verify_repository.py --json
+python -B -X utf8 -m unittest discover -s tests -v
 ```
 
-Fallback environment creation is optional:
-
-```bash
-mamba env create -f environment.yml
-mamba run -n pace-3seed python scripts/run_experiments.py
-```
-
-Before any replay or full run, follow [DATA.md](DATA.md). A missing external root is an error, not a skipped experiment.
+For raw dataset acquisition and optional local end-to-end replay, see [DATA.md](DATA.md) and [docs/DATA_AND_THIRD_PARTY_SCOPE.md](docs/DATA_AND_THIRD_PARTY_SCOPE.md).

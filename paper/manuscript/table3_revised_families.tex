@@ -1,0 +1,40 @@
+\begin{table*}[pos=!t,width=\textwidth]
+\centering
+\caption{Per-family held-out LOFO two-cost utility $U_3(\alpha;0.5,0.5)$ across the nine benchmark families, stratified by chronological provenance and software-service scope. Bold marks the highest value in each row.}
+\label{tab:revised_families}
+\tablebodyfont
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Agreement rules} & \multicolumn{4}{c}{Detection-oriented baselines} & \multicolumn{4}{c}{Gate-oriented controls} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(l){8-11}
+Family / stratum & Full & $H\!\wedge\!G$ & TranAD & BOCPD & MTGFlow & D3R & ACI & CUSUM & SC & SPRT \\
+\midrule
+\multicolumn{11}{l}{\textit{Strict-chronology replays (pre-test normal precedes evaluation on original clock)}} \\
+RCAEval & \textbf{0.1463} & 0.1428 & 0.1011 & 0.0752 & 0.0488 & 0.1166 & 0.0008 & 0.0251 & 0.0293 & 0.0638 \\
+WADI & 0.1935 & 0.1872 & \textbf{0.2146} & -0.1384 & -0.0806 & -0.1031 & 0.0032 & -0.1429 & 0.1602 & 0.0488 \\
+SWaT & -0.0875 & -0.0826 & -0.3103 & -0.0662 & -0.3012 & -0.2683 & \textbf{-0.0011} & -0.0566 & -0.0322 & -0.0258 \\
+Nezha & 0.0000 & \textbf{0.0521} & 0.0000 & 0.0000 & 0.0000 & 0.0000 & -0.0002 & 0.0000 & 0.0000 & 0.0362 \\
+\addlinespace[2pt]
+\textit{Strict-4 mean} & 0.0631 & \textbf{0.0749} & 0.0014 & -0.0323 & -0.0833 & -0.0637 & 0.0007 & -0.0436 & 0.0393 & 0.0308 \\
+\midrule
+\multicolumn{11}{l}{\textit{Offline / relative-time replays (separate or post-dated normal reference; see Table~\ref{tab:ranker_scope})}} \\
+PetShop & 0.0128 & -0.0595 & 0.0040 & -0.0038 & -0.1306 & -0.1209 & -0.0080 & \textbf{0.0716} & -0.0500 & -0.0798 \\
+Eadro & 0.1261 & 0.0815 & 0.1141 & 0.1188 & 0.1264 & 0.1319 & -0.0009 & \textbf{0.2623} & 0.0456 & 0.0682 \\
+DejaVu & -0.0178 & -0.0054 & \textbf{0.0000} & \textbf{0.0000} & \textbf{0.0000} & \textbf{0.0000} & -0.0011 & \textbf{0.0000} & -0.0222 & -0.0145 \\
+LEMMA-RCA & 0.1789 & 0.1689 & 0.1589 & \textbf{0.2508} & -0.0557 & 0.0716 & 0.0015 & 0.1638 & 0.0000 & 0.0596 \\
+GAIA & \textbf{0.0752} & -0.0056 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0004 & 0.0000 & -0.3660 & -0.3663 \\
+\addlinespace[2pt]
+\textit{Offline-5 mean} & 0.0750 & 0.0360 & 0.0554 & 0.0732 & -0.0120 & 0.0165 & -0.0016 & \textbf{0.0995} & -0.0785 & -0.0665 \\
+\midrule
+\textit{Software-6 mean} & 0.0571 & 0.0343 & 0.0365 & 0.0317 & 0.0074 & 0.0213 & -0.0015 & \textbf{0.0598} & -0.0605 & -0.0487 \\
+\textbf{Macro-9 mean} & \textbf{0.0697} & 0.0533 & 0.0314 & 0.0263 & -0.0437 & -0.0191 & -0.0006 & 0.0359 & -0.0261 & -0.0233 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+Each held-out family is scored at the operating level selected on the remaining eight families under 30-epoch early-stopping neural baselines. Software-6 averages the six software-service families (RCAEval, Nezha, PetShop, Eadro, DejaVu, GAIA). Nezha (29 raw calibration steps per system) is the primary driver of Strict-4 $H\!\wedge\!G > \mathrm{Full}$ at $\lambda=\mu=0.5$ (SWaT also slightly favors $H\!\wedge\!G$). BOCPD denotes Domain-BOCPD; SC denotes Split-conformal. Companion $\lambda=1.0$ LOFO and stratified family matrices appear in Supplementary Tables~S3--S4 (full own-envelope and $\mu=0$ matrices in the replication archive).
+\end{minipage}
+\end{table*}

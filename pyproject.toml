@@ -3,24 +3,31 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "triage-reproducibility"
-version = "2.0.0"
-description = "Reproducibility package for TRIAGE agreement-gated RCA exposure"
+name = "rare-rca-exposure"
+version = "1.0.0"
+description = "RARE: Reliability-aware ranking exposure for online root-cause analysis via temporal reference agreement"
 readme = "README.md"
-requires-python = ">=3.11,<3.12"
+requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
+authors = [
+  {name = "Mingyu Yuan"},
+  {name = "Ji Li"},
+  {name = "Lan Jin"},
+  {name = "Chuanwen Li", email = "lichuanwen@mail.neu.edu.cn"},
+]
 dependencies = [
-  "numpy>=2.4,<2.5",
-  "pandas>=2.2,<3",
-  "scipy>=1.13,<2",
-  "PyYAML>=6,<7",
-  "jsonschema>=4.20,<5",
+  "numpy>=1.26,<3",
+  "pandas>=2.1,<3",
+  "scipy>=1.11,<2",
 ]
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.8,<4"]
-train = ["torch>=2.8,<2.9", "scikit-learn>=1.5,<2"]
-test = ["pytest>=8,<10"]
+train = ["torch>=2.2,<3"]
+test = ["pytest>=8,<9"]
+
+[project.urls]
+Repository = "https://github.com/frederesa7-boop/rare"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

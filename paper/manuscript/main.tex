@@ -1,0 +1,228 @@
+% Keep the CAS math fonts when Charis loads fontspec under XeLaTeX.
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[a4paper,fleqn]{cas-dc}
+
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{url}
+\hypersetup{hidelinks,hypertexnames=false}
+\setlength{\emergencystretch}{2em}
+\usepackage{ist-reference-format}
+\usepackage{balance}
+
+\newcommand{\frameworkname}{RARE}
+\newcommand{\methodname}{Reference Agreement Gate}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\fprn}{\mathrm{FPR}_{\N}}
+\newcommand{\jdr}{\mathrm{JDR}}
+\newcommand{\ndu}{\mathrm{NDU}}
+\newcommand{\tablebodyfont}{\rmfamily\small}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.82}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.82}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.82}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setcounter{dbltopnumber}{2}
+\RenewDocumentCommand\printorcid{}{}
+
+\shorttitle{RARE: Reliability-aware ranking exposure for online RCA}
+\shortauthors{Yuan et al.}
+
+\title[mode=title]{RARE: Reliability-aware ranking exposure for online root-cause analysis via temporal reference agreement}
+
+\author[1]{Mingyu Yuan}
+\author[1]{Ji Li}
+\author[1]{Lan Jin}
+\author[1]{Chuanwen Li}
+\cormark[1]
+\ead{lichuanwen@mail.neu.edu.cn}
+\cortext[1]{Corresponding author.}
+\affiliation[1]{organization={School of Computer Science and Engineering, Northeastern University},
+  city={Shenyang},
+  postcode={110169},
+  country={China}}
+\hypersetup{
+  pdftitle={RARE: Reliability-aware ranking exposure for online root-cause analysis via temporal reference agreement},
+  pdfauthor={Mingyu Yuan, Ji Li, Lan Jin, Chuanwen Li},
+  pdfsubject={Research paper submitted to Information and Software Technology}}
+
+\begin{abstract}
+\noindent\textbf{Context.} An online root-cause analysis (RCA) system can emit
+a ranking at every step; exposing a wrong ranking during a fault and triggering
+an investigation during normal operation incur distinct operational costs.
+
+\noindent\textbf{Objectives.} We study when to display the unchanged Top-3
+ranking from a fixed RCA ranker that exports time-indexed candidate evidence
+and its induced ordering, without modifying the ranking itself.
+
+\noindent\textbf{Methods.} RARE displays the current Top-3 when at least two
+of three past-only temporal references---Historical Context, a frozen Global
+anchor, and a rolling Local Adaptive buffer---vote to display it at a common
+nominal level. We compare RARE alongside its $H\!\wedge\!G$
+ablation and eight detection and gating baselines across nine replay
+families using Two-Cost Net Diagnostic Utility, which rewards root-correct
+fault-period displays while separately pricing normal-period triggers
+($\lambda$) and wrong fault-period displays ($\mu$).
+
+\noindent\textbf{Results.} Across 14 positive error-cost settings in
+equal-weighted nine-family leave-one-family-out (LOFO) transfer, RARE exceeded
+all eight external baselines at 11/14 settings (14/14 under family-specific
+test-grid selection). At $\mu=0.5$, LOFO margins over the closest baseline were
+$+0.0338$ ($\lambda=0.5$) and $+0.0325$ ($\lambda=1$). Across the eight firing
+families, fault-period Top-3 display precision rose from $38.6\%$ ungated
+($38.5\%$ across all nine) to $57.7\%$ and $58.3\%$, at nine-family normal
+firing rates of $7.5\%$ and $4.1\%$. All nine-family Holm-adjusted $p>0.05$ (minimum $0.0625$; at $\mu=0.5$, $0.625$ for LOFO and $0.125$ within families). Four families verify original-clock
+pre-test history whereas five are offline or relative-time replays, and policy
+orderings on the six software-service targets depend on source families and
+error costs.
+
+\noindent\textbf{Conclusion.} Temporal agreement gives an evidence-exporting
+RCA ranker an auditable rule for displaying its current ranking. Realized
+utility depends on wrong-display costs, level-selection families, and each
+method's pre-test history.
+\end{abstract}
+
+\begin{keywords}
+root-cause analysis \sep software operations \sep diagnostic reliability \sep
+selective exposure \sep sequential decision making
+\end{keywords}
+
+\maketitle
+\hypersetup{
+  pdftitle={RARE: Reliability-aware ranking exposure for online root-cause analysis via temporal reference agreement},
+  pdfauthor={Mingyu Yuan; Ji Li; Lan Jin; Chuanwen Li},
+  pdfsubject={Research paper submitted to Information and Software Technology}}
+
+\input{01_introduction}
+\input{02_related_work}
+\input{03_problem_metric}
+\input{04_method}
+\input{05_experimental_methodology}
+\input{06_results}
+\input{07_threats_to_validity}
+\input{08_discussion}
+\input{09_conclusion}
+
+\section*{CRediT authorship contribution statement}
+\noindent\hspace*{2em}\textbf{Mingyu Yuan:} Conceptualization, Methodology, Software,
+Formal analysis, Investigation, Data curation, Validation, Visualization,
+Writing -- original draft, Writing -- review \& editing.
+\textbf{Ji Li:} Methodology, Software, Formal analysis, Investigation,
+Validation, Writing -- review \& editing.
+\textbf{Lan Jin:} Investigation, Validation, Writing -- review \& editing.
+\textbf{Chuanwen Li:} Conceptualization, Methodology, Supervision, Project
+administration, Resources, Writing -- review \& editing.
+
+\begin{samepage}
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work, the authors used generative AI tools
+to assist with language editing, improve readability, and help structure
+the manuscript. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+\par\end{samepage}
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work reported
+in this paper.
+
+\section*{Appendix A. Supplementary data}
+Supplementary material accompanying this submission (Supplementary
+Sections~1--8, Fig.~S1, and Tables~S1--S16) provides multiplicity-adjusted paired
+tests, 61-price, GAIA-omission, and 14-cost cross-stratum audits, companion
+LOFO ($\lambda=1,\mu=0.5$) and stratified family tables, common-level
+display-reliability and ten-rule decompositions, matched-FPR and RE1-OB
+calibration controls (including the matched-budget $2\times 2\times 2$
+factorial), dual-industrial and SWaT multi-exporter transfers, provenance and
+runtime records, software-only transfer (Table~S13), neural training-budget
+sensitivity (Table~S14), post-hoc Top-3 deduplication (Table~S15), and alternative
+step/event-horizon and strict Top-1 companion analyses (Table~S16). Complete secondary
+matrices (own-envelope, $\mu=0$, full Kendall $\tau_b$, 16-cost rule-selection
+and transfer cells, multi-window deduplication sweeps, and single-system
+within-service intervals) are archived as locatable CSV files in the
+replication packages with exact file paths and filters indexed in the
+supplement.
+
+The accompanying \nolinkurl{RARE_R1_outcome_data.zip} contains the
+frozen family-level curves and code to reproduce
+Figure~\ref{fig:outcome_horizons} and Supplementary Table~S16.
+
+\section*{Code and data availability}
+\noindent The benchmark datasets are available from the following original sources,
+subject to the providers' access and redistribution conditions:
+\begin{list}{\textbullet}{%
+\setlength{\leftmargin}{0pt}\setlength{\rightmargin}{0pt}%
+\settowidth{\labelwidth}{\textbullet}\setlength{\labelsep}{0.35em}%
+\setlength{\itemindent}{\dimexpr\labelwidth+\labelsep\relax}%
+\setlength{\listparindent}{0pt}%
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{1.5pt}}
+\item \textbf{SWaT and WADI:} iTrust, Singapore University of Technology and
+Design, \url{https://www.sutd.edu.sg/itrust/itrust-labs/datasets/}.
+Access requires a request to iTrust; the datasets may not be redistributed.
+\item \textbf{Eadro:} the authors' dataset archive,
+\url{https://doi.org/10.5281/zenodo.7615394}.
+\item \textbf{GAIA:} CloudWise's official dataset repository,
+\url{https://github.com/CloudWise-OpenSource/GAIA-DataSet}.
+\item \textbf{RCAEval:} the benchmark dataset archive,
+\url{https://doi.org/10.5281/zenodo.14590730}.
+\item \textbf{DejaVu:} the authors' dataset archive,
+\url{https://doi.org/10.5281/zenodo.6955909}.
+\item \textbf{PetShop:} Amazon Science's dataset and code repository,
+\url{https://github.com/amazon-science/petshop-root-cause-analysis}.
+\item \textbf{Nezha:} the authors' data and implementation repository,
+\url{https://github.com/IntelligentDDS/Nezha}.
+\item \textbf{LEMMA-RCA:} the official project website with dataset download
+links, \url{https://lemma-rca.github.io/}.
+\end{list}
+
+The primary 30-epoch replication archive
+(\nolinkurl{RARE_IST_R1_30ep_Primary_20261206.zip};
+SHA-256: \texttt{ca64a2107b1b1d64\allowbreak 3d18b4e72d45acab\allowbreak e992cf8610d91d37\allowbreak 9f850eaf34373e8f};
+0.56~MB, 26 files) and updated companion outcome archive
+(\nolinkurl{RARE_R1_outcome_data.zip};
+SHA-256: \texttt{578bc5c2cff994ce\allowbreak 3320f269dbfa8814\allowbreak 9273b1fe3f4a9de4\allowbreak fc604aaa69fd8a2c};
+0.17~MB, 7 files) will be archived under
+\url{https://github.com/frederesa7-boop/rare} alongside the companion base
+(\nolinkurl{RARE_IST_R1_Replication_Package_20261204.zip};
+SHA-256: \texttt{e89a5d7c...909cea84}; 1.05~MB, 65 files) and addendum
+(\nolinkurl{RARE_IST_R1_Addendum_20261205.zip};
+SHA-256: \texttt{79ef028f...b9da9d6f}; 0.71~MB, 30 files) archives. Without
+accessing any author workspace or external dataset, readers can unzip the
+30-epoch primary archive into an empty directory and run
+\texttt{python -B -X utf8 verify\_30ep\_primary.py} (Python~3.11+ with
+\texttt{numpy} and \texttt{pandas}). It verifies 25 internal SHA-256 digests, all six SWaT Table~S10A rows and all 352 cost-grid cells (maximum deviation $1.42\times10^{-16}$). The outcome archive regenerates Figure~7 and all numerical entries of Table~S16. The base archive (\texttt{scripts/run\_all.py}, max deviation
+$9.44\times 10^{-16}$) and addendum (\texttt{scripts/verify\_addendum.py})
+preserve the ten-rule ablation (Table~6, S6), RE1-OB controls (Table~S8),
+post-hoc deduplication sweeps (Table~S15), compact 1--2~ep sensitivity
+(Table~S14), and archived three-system external check directly from bundled
+summary outputs rather than rerunning raw-telemetry training. Raw benchmark
+telemetry (including access-restricted iTrust SWaT and WADI recordings),
+step-level derived trajectories, trained model checkpoints, and third-party
+detector implementations (notably unlicensed D3R) are not redistributed;
+instructions for obtaining raw datasets from original providers and rebuilding end-to-end replay or timing benchmarks are in \nolinkurl{DATA_AND_THIRD_PARTY_SCOPE.md} and \nolinkurl{TABLE_AND_FIGURE_REPRODUCIBILITY_INDEX.md} in the base package.
+
+\section*{ACKNOWLEDGMENT}
+This work was supported by the Joint Fund Key Program of the National Natural
+Science Foundation of China (Grant No.\ U25A20431).
+
+\setlength{\bibsep}{1.0pt}
+\bibliographystyle{elsarticle-num}
+\bibliography{references,pace_newrefs}
+\end{document}

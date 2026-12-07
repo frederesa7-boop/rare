@@ -1,0 +1,196 @@
+\section{Related work}
+\label{sec:related}
+
+The neighboring deployment questions are related but distinct: RCA asks
+\emph{where} a fault is, anomaly scoring asks \emph{how unusual} current
+behavior is, and diagnostic exposure asks \emph{whether and when the ranking
+already available should be shown}. We study the interface between these
+stages.
+
+\subsection{Root-cause analysis for software and service systems}
+
+Online-service RCA is commonly formulated around localization once an incident,
+injection, or anomaly episode supplies diagnostic context. TraceRCA derives
+service evidence from execution paths, while Eadro and Nezha combine multiple
+observability modalities. CIRCA, RCD, and AERCA use causal or learned
+innovation structure to construct the root-cause ordering
+~\cite{tracerca,eadro,nezha,li2022circa,ikram2022rcd,han2025aerca}. Across
+these formulations, the principal output is a ranked set of services,
+components, or telemetry variables for investigation.
+
+Software RCA research can also be organized by the evidence used to form that
+ordering. Trace- and path-oriented methods exploit request execution and
+service dependencies; causal-graph and causal-discovery methods reason over
+directed relations among services or telemetry variables; multimodal systems
+combine metrics, logs, traces, and learned representations
+~\cite{tracerca,li2022circa,ikram2022rcd,eadro,nezha}. Recurring-failure
+methods reuse historical patterns, while DiagFusion and TVDiag combine
+heterogeneous observability evidence for service diagnosis
+~\cite{dejavu,diagfusion,tvdiag}. These evidence families address complementary
+representations of the same central decision problem: given a case or
+diagnostic context, produce an informative root-cause ordering.
+
+The representation determines candidate granularity: services along request
+paths, causally linked variables, cross-modal entities, or recurring patterns.
+Evaluation nevertheless commonly asks whether the known cause is near the top
+for the analyzed case. Exposure adds a time-dependent operator-facing status
+to that ranking, so improvements in representation and ranking quality alter
+the diagnostic content available at the interface.
+
+Benchmark efforts increasingly expose RCA methods to heterogeneous telemetry,
+service structures, and explanatory targets. RCAEval supports comparison of
+microservice RCA methods on telemetry data, LEMMA-RCA broadens the setting
+across modalities and domains, and PetShop connects performance issues with
+causal explanations
+~\cite{rcaeval,zheng2024lemmarca,hardt2024petshop,gaia}. Such resources strengthen
+the diagnostic content available once a case is under investigation. A
+continuously running service retains a separate operator-interface decision:
+the evidence vector and ordering may evolve at every step, so a policy must
+govern when the currently available ordering becomes operator-facing.
+
+Recent RCA work is also relaxing assumptions about topology, observability, and
+model form. MetaRCA uses reusable meta causal knowledge for cross-system
+cloud-native diagnosis, while TORAI targets blind spots in service-call graphs
+without requiring complete trace coverage
+\cite{liang2026metarca,pham2026torai}. OpenRCA extends evaluation to LLM
+reasoning over heterogeneous logs, metrics, and traces
+\cite{xu2025openrca}. At the benchmark level, a fault-propagation-aware FSE
+2026 study introduces dynamic workloads, hierarchical ground truth, and
+validated propagation scenarios, and finds markedly lower Top@1 accuracy for
+existing methods than on simpler public benchmarks
+\cite{fang2026rethinking}. These advances broaden how diagnostic rankings or
+hypotheses are constructed, but they do not determine when a ranking already
+available at an online interface should be exposed.
+
+This separation allows an exposure policy to be revised or rolled back while
+heterogeneous applications retain their RCA backbones. RARE assumes that
+each backbone exports time-indexed candidate evidence and a ranking; it governs
+the ranking's current availability within a shared incident-management workflow.
+
+\subsection{Runtime monitoring and anomaly evidence}
+
+Multivariate anomaly detectors turn telemetry into time-indexed evidence
+through several modeling routes. Transformer reconstruction, flow-based
+density estimation, dynamic decomposition with diffusion reconstruction,
+frequency-aware patching, and masked representation learning all yield scores
+that quantify deviation from learned or recent behavior
+~\cite{tuli2022tranad,mtgflow,d3r,catch,tfmae}. These scores provide useful
+signals about abnormality and can serve as candidate inputs to an exposure
+policy. The attached RCA ordering, however, is a second time-indexed object:
+anomaly salience and diagnostic usefulness may emerge at different steps of
+the same incident.
+
+The temporal distinction matters even when both objects originate from the
+same telemetry. A detector may respond as soon as a subset of variables
+deviates, whereas a locator may need additional propagation or dependency
+evidence before its root ordering stabilizes. In another incident, a recurring
+signature may support the correct ordering before a global anomaly score
+becomes extreme. Treating the detector score as a direct proxy for ranking
+reliability would merge these different stages of evidence formation. A
+diagnostic-exposure layer instead consumes the evidence available at each step
+while evaluation asks whether the ranking exposed at that exact step contains
+the benchmark root.
+
+Temporal anomaly evaluation has consequently moved beyond pointwise accuracy
+toward event extent, temporal proximity, range overlap, and threshold-ranking
+behavior. Rigorous evaluation work identifies the inflation caused by point
+adjustment, while affiliation, eTaPR, and VUS-style measures capture
+complementary aspects of interval-level quality
+~\cite{kim2022,huet2022affiliation,hwang2022etapr,paparrizos2022vus}.
+Diagnostic exposure adds a concurrent localization condition: a fire earns
+diagnostic benefit only when the RCA Top-$k$ available at that same timestamp
+contains the benchmark target. Two-Cost NDU weighs this benefit against the
+rates of incorrect displays during faults and triggers during normal operation.
+This follows the broader use of explicit prices and streaming utility in
+decision evaluation
+~\cite{drummond2006costcurves,vickers2006decisioncurve,lavin2015nab}. Thus
+anomaly scoring supplies evidence for exposure, while the operator-facing
+objective evaluates the joint timing of exposure and useful diagnosis.
+
+\subsection{Calibration, sequential detection, and selective decisions}
+
+Neighboring gate methods span several ways of constructing an online decision
+boundary. Conformal and split-calibration approaches compare a current score
+with a frozen calibration distribution; adaptive conformal inference updates
+the effective target as admissible observations arrive
+~\cite{shafer2008conformal,lei2018conformal,gibbs2021adaptive}. Sequential
+tests such as CUSUM and SPRT-style rules accumulate evidence toward a stopping
+boundary~\cite{page1954cusum,wald1945sprt}, whereas abrupt-change and Bayesian
+online change-point formulations represent transitions between regimes or
+posterior run lengths~\cite{basseville1993,adams2007bocpd}. These classical
+methods were not originally designed as RCA ranking gates; in our study, we
+repurpose them as general-purpose statistical and sequential gate controls
+operating on the same ranker-derived evidence stream. The resulting taxonomy
+separates frozen calibration, adaptive calibration, cumulative evidence, and
+regime inference according to how each score-to-action boundary evolves over
+time.
+
+The operating parameters carry different semantics: tail probability under a
+frozen reference, adaptation to a recent admissible distribution, accumulated
+sequential evidence, or posterior belief in a regime transition. Consequently,
+the same score stream can produce different action times. A common nominal
+grid compares action curves while preserving each method's native state update
+and boundary semantics, treating these families as alternative mappings at the
+same online stage.
+
+These approaches typically produce one evidence-to-action mechanism for each
+configured score stream. \frameworkname{} occupies a neighboring decision
+architecture: Historical Context, Global, and Local Adaptive references define
+three admissible temporal views, each is evaluated at the same nominal
+operating level, and a fixed quorum maps their actions to Fire/Hold. The
+conceptual distinction therefore lies in the composition of decision
+boundaries rather than in treating one calibration family as the exposure
+objective.
+
+This composition is also related to selective decision making. Classical
+reject-option and selective-classification formulations connect confidence or
+estimated risk to an accept/withhold action, often summarized through a
+coverage--risk trade-off. Learning-to-defer extends the decision by allocating
+some cases to an external decision maker
+~\cite{chow1970reject,elyaniv2010selective,madras2018defer,mozannar2020defer}.
+RARE adopts the act-or-withhold abstraction but specializes it to a streaming
+RCA interface: the candidate output is an ordering, its utility depends on
+concurrent root correctness, and both incorrect fault displays and normal-time
+exposures carry explicit costs. Its action is therefore evaluated jointly with
+diagnostic content and time rather than as acceptance of an isolated class
+prediction.
+
+Online anomaly-detection surveys also emphasize that adaptation must respect
+when telemetry and labels become available~\cite{correia2024online}.
+Chronological calibration and past-only updates can therefore be compared on
+the common grid, while exposure remains coupled to the concurrent RCA ordering.
+
+\subsection{Reliable operator-facing software diagnosis}
+
+Selective decision making motivates withholding, but software operations add a
+systems concern: the exposure boundary itself becomes part of the diagnostic
+workflow. For online RCA, the question is not only whether an output is
+accepted, but which time-indexed ranking is allowed to enter human
+investigation.
+
+For software operations, the interface is part of the diagnostic system rather
+than a cosmetic presentation choice. Exposure determines which automated
+hypothesis enters an investigation queue, notification channel, or downstream
+response workflow at a particular moment. A separately observable boundary can
+record which ranking was withheld, which temporal views supported a Fire
+action, and how often the interface remained active during verified-normal
+operation. Such records support maintenance of the decision layer and the RCA
+backbone as distinct components, making the operational contract between
+automated diagnosis and its consumers explicit, auditable, and testable.
+
+Alarm-management and alert-storm research supplies narrower operational
+motivation for pricing attention, prioritizing notifications, and avoiding
+excessive repetition~\cite{eemua191,isa182,zhao2020alertstorm}. We use that
+motivation without treating industrial alarm management as the application
+identity. The software-engineering object is the reliable use of an existing
+diagnostic ranking: Fire/Hold determines whether the current RCA output becomes
+available for investigation.
+
+Taken together, neighboring work supplies four pieces: software RCA constructs
+the ranking, runtime monitoring supplies time-indexed evidence, calibration and
+sequential methods map evidence to actions, and selective decisions motivate
+withholding. \frameworkname{} connects these pieces at the operational
+interface. Three temporal references judge evidence for an already available
+ranking, and a fixed agreement boundary determines Fire/Hold while concurrent
+root correctness, wrong fault displays, and verified-normal firing remain
+explicit in evaluation.
